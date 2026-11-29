@@ -898,6 +898,7 @@ const eventWeatherDemo = {
 };
 
 // Check Weather Button
+let eventWeatherChecked = false;
 const eventCheckWeatherBtn = document.getElementById("checkWeather");
 
 if (eventCheckWeatherBtn) {
@@ -995,15 +996,290 @@ if (eventCheckWeatherBtn) {
 }
 
 
-// Save Event Button (Step 1-2 only)
+/* =========================================
+   PHASE 5 - STEP 3
+   SAVE EVENT + MY EVENTS
+========================================= */
+
+const EVENT_STORAGE_KEY = "eventCastSavedEvents";
+
+// Load saved events from localStorage
+function getSavedEvents() {
+    return JSON.parse(localStorage.getItem(EVENT_STORAGE_KEY) || "[]");
+}
+
+// Save events to localStorage
+function storeSavedEvents(events) {
+    localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(events));
+}
+
+// Escape text before inserting user input into HTML
+function escapeEventText(text) {
+    return String(text || "").replace(/[&<>"']/g, function (char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+// Determine event status
+function getEventStatus(event) {
+    const now = new Date();
+
+    const eventStart = new Date(event.date + "T" + event.startTime);
+    const eventEnd = new Date(event.date + "T" + event.endTime);
+
+    const today = now.toLocaleDateString();
+    const eventDay = new Date(event.date + "T00:00:00").toLocaleDateString();
+
+    if (now > eventEnd) {
+        return "Completed";
+    }
+
+    if (today === eventDay) {
+        return "Today";
+    }
+
+    return "Upcoming";
+}
+
+// Format date for display
+function formatEventDate(dateString) {
+    const date = new Date(dateString + "T00:00:00");
+
+    return date.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
+}
+
+// Format time for display
+function formatEventTime(timeString) {
+    const [hour, minute] = timeString.split(":");
+    const date = new Date();
+    date.setHours(Number(hour), Number(minute));
+
+    return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+// Render My Events
+function renderMyEvents() {
+    const eventsList = document.getElementById("myEventsList");
+    const noEventsMessage = document.getElementById("noEventsMessage");
+    const searchInput = document.getElementById("searchMyEvents");
+    const filterSelect = document.getElementById("filterMyEvents");
+
+    if (!eventsList || !noEventsMessage) return;
+
+    const events = getSavedEvents();
+
+    const searchText = searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
+
+    const filterValue = filterSelect
+        ? filterSelect.value
+        : "all";
+
+    const filteredEvents = events.filter(function (event) {
+        const status = getEventStatus(event);
+
+        const matchesSearch =
+            event.name.toLowerCase().includes(searchText) ||
+            event.location.toLowerCase().includes(searchText) ||
+            event.type.toLowerCase().includes(searchText);
+
+        const matchesFilter =
+            filterValue === "all" ||
+            status.toLowerCase() === filterValue;
+
+        return matchesSearch && matchesFilter;
+    });
+
+    eventsList.innerHTML = "";
+
+    if (filteredEvents.length === 0) {
+        noEventsMessage.style.display = "block";
+
+        if (events.length > 0) {
+            noEventsMessage.querySelector("h3").textContent = "No Matching Events";
+            noEventsMessage.querySelector("p").textContent =
+                "Try changing your search or filter.";
+        } else {
+            noEventsMessage.querySelector("h3").textContent = "No Events Yet";
+            noEventsMessage.querySelector("p").textContent =
+                "Your saved events will appear here after you create one.";
+        }
+
+        return;
+    }
+
+    noEventsMessage.style.display = "none";
+
+    filteredEvents.forEach(function (event) {
+        const status = getEventStatus(event);
+
+        const eventCard = document.createElement("article");
+        eventCard.className = "my-event-card";
+
+        eventCard.innerHTML = `
+            <span class="event-status">${escapeEventText(status)}</span>
+            <h3>${escapeEventText(event.name)}</h3>
+
+            <p>📌 ${escapeEventText(event.location)}</p>
+            <p>📅 ${escapeEventText(formatEventDate(event.date))}</p>
+            <p>🕒 ${escapeEventText(formatEventTime(event.startTime))}
+                – ${escapeEventText(formatEventTime(event.endTime))}</p>
+            <p>🏷️ ${escapeEventText(event.type)}</p>
+
+            ${event.description
+                ? `<p>${escapeEventText(event.description)}</p>`
+                : ""}
+
+            <div class="my-event-actions">
+                <button class="delete-event-btn"
+                    data-event-id="${escapeEventText(event.id)}">
+                    Delete Event
+                </button>
+            </div>
+        `;
+
+        eventsList.appendChild(eventCard);
+    });
+
+    // Delete buttons
+    eventsList.querySelectorAll(".delete-event-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const eventId = button.dataset.eventId;
+
+            if (!confirm("Are you sure you want to delete this event?")) {
+                return;
+            }
+
+            const updatedEvents = getSavedEvents().filter(function (event) {
+                return String(event.id) !== String(eventId);
+            });
+
+            storeSavedEvents(updatedEvents);
+            renderMyEvents();
+        });
+    });
+}
+
+// Save Event button
 const eventSaveBtn = document.getElementById("saveEvent");
 
 if (eventSaveBtn) {
-
     eventSaveBtn.addEventListener("click", function () {
 
-        alert("Save Event functionality will be added in Step 3.");
+        const name = document.getElementById("eventName").value.trim();
+        const type = document.getElementById("eventType").value;
+        const location = document.getElementById("eventLocation").value.trim();
+        const date = document.getElementById("eventDate").value;
+        const startTime = document.getElementById("eventStart").value;
+        const endTime = document.getElementById("eventEnd").value;
+        const description = document.getElementById("eventDesc").value.trim();
 
+        // Check required fields
+        if (!name || !type || !location || !date || !startTime || !endTime) {
+            alert("Please complete all required event information.");
+            return;
+        }
+
+        // Require weather preview first
+        if (!eventWeatherChecked) {
+            alert("Please click Check Weather before saving your event.");
+            return;
+        }
+
+        // Check end time
+        if (endTime <= startTime) {
+            alert("End time must be later than the start time.");
+            return;
+        }
+
+        // Check if event date is in the past
+        const eventDateTime = new Date(date + "T" + startTime);
+
+        if (eventDateTime < new Date()) {
+            alert("Please choose a future date and time.");
+            return;
+        }
+
+        // Create event object
+        const newEvent = {
+            id: Date.now(),
+            name: name,
+            type: type,
+            location: location,
+            date: date,
+            startTime: startTime,
+            endTime: endTime,
+            description: description,
+            createdAt: new Date().toISOString()
+        };
+
+        // Save to localStorage
+        const savedEvents = getSavedEvents();
+        savedEvents.push(newEvent);
+        storeSavedEvents(savedEvents);
+
+        alert("Your event has been successfully saved!");
+
+        // Reset form and weather check
+        document.getElementById("eventForm").reset();
+        eventWeatherChecked = false;
+
+        // Reset weather preview
+        document.querySelector("#plan-event-view .weather-emoji").textContent = "🌤️";
+        document.querySelector("#plan-event-view .temp").textContent = "--°C";
+        document.querySelector("#plan-event-view .weather-state").textContent =
+            "Choose date and location";
+
+        document.querySelector("#plan-event-view .score-number").textContent = "-- / 100";
+        document.querySelector("#plan-event-view .event-progress span").style.width = "0%";
+
+        // Refresh My Events
+        renderMyEvents();
     });
-
 }
+
+// Search events
+const searchMyEvents = document.getElementById("searchMyEvents");
+
+if (searchMyEvents) {
+    searchMyEvents.addEventListener("input", renderMyEvents);
+}
+
+// Filter events
+const filterMyEvents = document.getElementById("filterMyEvents");
+
+if (filterMyEvents) {
+    filterMyEvents.addEventListener("change", renderMyEvents);
+}
+
+// Initial render
+renderMyEvents();
+
+// Reset weather check when event location or date changes
+["eventLocation", "eventDate"].forEach(function (id) {
+    const input = document.getElementById(id);
+
+    if (input) {
+        input.addEventListener("input", function () {
+            eventWeatherChecked = false;
+        });
+
+        input.addEventListener("change", function () {
+            eventWeatherChecked = false;
+        });
+    }
+});
