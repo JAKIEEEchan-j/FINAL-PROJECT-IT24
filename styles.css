@@ -2564,3 +2564,77 @@ body.light-mode #search-location:hover {
         grid-column: auto;
     }
 }
+
+
+/* =========================================
+   PHASE 5 - STEP 5: WEATHER RISK
+========================================= */
+
+#plan-event-view .event-risk-card {
+    background: #1c1c22;
+    border: 1px solid #2b2b33;
+    border-radius: 20px;
+    padding: 22px;
+}
+
+#plan-event-view .event-risk-card h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+#plan-event-view .risk-level {
+    display: inline-block;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+#plan-event-view .risk-level.neutral {
+    background: #303039;
+    color: #c3c5ce;
+}
+
+#plan-event-view .risk-level.low {
+    background: #183b2b;
+    color: #8ce0ad;
+}
+
+#plan-event-view .risk-level.moderate {
+    background: #40351b;
+    color: #f4cf76;
+}
+
+#plan-event-view .risk-level.high {
+    background: #482326;
+    color: #ff9696;
+}
+
+#plan-event-view #eventRiskReason {
+    color: #aeb3bf;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#plan-event-view .event-recommendations {
+    border-top: 1px solid #34343c;
+    margin-top: 15px;
+    padding-top: 15px;
+}
+
+#plan-event-view .event-recommendations h4 {
+    margin-top: 0;
+    color: #dce0e9;
+}
+
+#plan-event-view .event-recommendations ul {
+    padding-left: 20px;
+    color: #bfc3ce;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+#plan-event-view .event-recommendations li {
+    margin-bottom: 5px;
+}
