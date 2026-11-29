@@ -2019,3 +2019,286 @@ body.light-mode #search-location:hover {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
+
+
+/* =========================================
+   PHASE 5 - PLAN EVENT (STEP 1)
+========================================= */
+
+#plan-event-view .plan-event-section {
+    padding: 25px;
+}
+
+#plan-event-view .plan-event-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+    gap: 22px;
+    margin-top: 22px;
+}
+
+#plan-event-view .event-form-card,
+#plan-event-view .event-weather-card,
+#plan-event-view .event-suitability-card {
+    background: #1c1c22;
+    border: 1px solid #2b2b33;
+    border-radius: 20px;
+    padding: 22px;
+}
+
+#plan-event-view .event-form-card h3,
+#plan-event-view .event-weather-card h3,
+#plan-event-view .event-suitability-card h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* FORM GRID */
+
+#plan-event-view .event-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+#plan-event-view .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#plan-event-view .form-field.full {
+    grid-column: 1 / -1;
+}
+
+#plan-event-view .form-field label {
+    font-size: 13px;
+    color: #c8cbd4;
+}
+
+#plan-event-view .form-field input,
+#plan-event-view .form-field select,
+#plan-event-view .form-field textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: #141419;
+    border: 1px solid #34343c;
+    color: #f1f2f6;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+#plan-event-view .form-field input:focus,
+#plan-event-view .form-field select:focus,
+#plan-event-view .form-field textarea:focus {
+    border-color: #83bde8;
+    box-shadow: 0 0 0 2px #83bde822;
+}
+
+#plan-event-view .form-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* FORM BUTTONS */
+
+#plan-event-view .event-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#plan-event-view .event-clear-btn,
+#plan-event-view .event-check-btn {
+    padding: 12px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: inherit;
+}
+
+#plan-event-view .event-clear-btn {
+    background: #292930;
+    border: 1px solid #34343c;
+    color: #dce0e9;
+}
+
+#plan-event-view .event-check-btn {
+    background: #a8d6f6;
+    color: #111d29;
+    border: none;
+}
+
+/* WEATHER COLUMN */
+
+#plan-event-view .event-weather-column {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+}
+
+#plan-event-view .event-weather-card {
+    background: linear-gradient(145deg, #20232a, #191a20);
+}
+
+#plan-event-view .event-weather-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 12px 0 20px;
+}
+
+#plan-event-view .weather-emoji {
+    font-size: 58px;
+}
+
+#plan-event-view .temp {
+    font-size: 35px;
+    margin: 0;
+}
+
+#plan-event-view .weather-state {
+    color: #c5c8d1;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* WEATHER METRICS */
+
+#plan-event-view .weather-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    border-top: 1px solid #33343c;
+    padding-top: 15px;
+}
+
+#plan-event-view .metric {
+    font-size: 12px;
+    color: #9fa4b0;
+}
+
+#plan-event-view .metric strong {
+    display: block;
+    color: #f2f3f6;
+    font-size: 15px;
+    margin-top: 5px;
+}
+
+#plan-event-view .placeholder-note {
+    color: #9da1ad;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* WEATHER SCORE */
+
+#plan-event-view .event-score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+#plan-event-view .score-number {
+    font-size: 24px;
+    font-weight: 700;
+    color: #a8d6f6;
+}
+
+#plan-event-view .event-progress {
+    height: 10px;
+    background: #34353d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0 13px;
+}
+
+#plan-event-view .event-progress span {
+    display: block;
+    width: 0%;
+    height: 100%;
+    background: #91c8ed;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+/* PLANNING TIP */
+
+#plan-event-view .event-planning-tip {
+    display: flex;
+    gap: 10px;
+    background: #18191f;
+    border: 1px solid #30313a;
+    border-radius: 14px;
+    padding: 15px;
+    color: #bfc3ce;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#plan-event-view .event-planning-tip p {
+    margin-bottom: 0;
+}
+
+/* SAVE EVENT */
+
+#plan-event-view .save-event-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 14px;
+    background: #a8d6f6;
+    color: #111d29;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+}
+
+#plan-event-view .event-demo-notice {
+    text-align: center;
+    color: #8f94a1;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    #plan-event-view .plan-event-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    #plan-event-view .plan-event-section {
+        padding: 15px;
+    }
+
+    #plan-event-view .event-form-card,
+    #plan-event-view .event-weather-card,
+    #plan-event-view .event-suitability-card {
+        padding: 17px;
+    }
+
+    #plan-event-view .event-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #plan-event-view .form-field.full {
+        grid-column: auto;
+    }
+
+    #plan-event-view .event-form-actions {
+        flex-direction: column;
+    }
+
+    #plan-event-view .event-clear-btn,
+    #plan-event-view .event-check-btn {
+        width: 100%;
+    }
+}
