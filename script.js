@@ -1513,21 +1513,21 @@ if (editedDateTime < new Date()) {
     const events = getSavedEvents();
 
     const updatedEvents = events.map(function (event) {
-        if (String(event.id) === String(eventId)) {
-            return updatedEvent;
-        }
+    if (String(event.id) === String(eventId)) {
+        return updatedEvent;
+    }
 
-        return event;
-    });
+    return event;
+});
 
-    storeSavedEvents(updatedEvents);
+storeSavedEvents(updatedEvents);
 
-    alert("Event updated successfully!");
+alert("Event updated successfully!");
 
-    closeEventModal();
-    renderMyEvents();
+closeEventModal();
+renderMyEvents();
 
-    });
+
 
 
 /* =========================================
