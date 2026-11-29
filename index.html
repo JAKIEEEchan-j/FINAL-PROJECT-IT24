@@ -415,6 +415,74 @@
             <h3>No Events Yet</h3>
             <p>Your saved events will appear here after you create one.</p>
         </div>
+        <!-- EVENT DETAILS / EDIT MODAL -->
+<div id="eventModal" class="event-modal" hidden>
+    <div class="event-modal-content">
+        <div class="event-modal-header">
+            <h2 id="eventModalTitle">Event Details</h2>
+            <button type="button" id="closeEventModal" class="close-event-modal">
+                &times;
+            </button>
+        </div>
+
+        <form id="editEventForm">
+            <input type="hidden" id="editEventId">
+
+            <div class="event-modal-grid">
+                <div class="form-field">
+                    <label for="editEventName">Event Name</label>
+                    <input type="text" id="editEventName" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="editEventType">Event Type</label>
+                    <select id="editEventType" required>
+                        <option>Concert / Festival</option>
+                        <option>Sports</option>
+                        <option>Community Gathering</option>
+                        <option>Picnic</option>
+                        <option>School Event</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-field full">
+                    <label for="editEventLocation">Location</label>
+                    <input type="text" id="editEventLocation" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="editEventDate">Date</label>
+                    <input type="date" id="editEventDate" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="editEventStart">Start Time</label>
+                    <input type="time" id="editEventStart" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="editEventEnd">End Time</label>
+                    <input type="time" id="editEventEnd" required>
+                </div>
+
+                <div class="form-field full">
+                    <label for="editEventDesc">Description</label>
+                    <textarea id="editEventDesc"></textarea>
+                </div>
+            </div>
+
+            <div class="event-modal-actions">
+                <button type="button" id="cancelEditEvent" class="modal-cancel-btn">
+                    Cancel
+                </button>
+                <button type="submit" id="updateEventBtn" class="modal-update-btn">
+                    Update Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
     </section>
 </section>
 
