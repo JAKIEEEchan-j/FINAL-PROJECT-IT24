@@ -1282,4 +1282,4 @@ renderMyEvents();
             eventWeatherChecked = false;
         });
     }
-});
+});git 
