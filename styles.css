@@ -2690,3 +2690,56 @@ body.light-mode #search-location:hover {
     margin-bottom: 0;
     color: #bfc3ce;
 }
+
+/* =========================================
+   PHASE 5 - STEP 6
+   FINAL UI POLISH
+========================================= */
+
+#plan-event-view button,
+#my-events-view button {
+    transition: background 0.2s ease,
+                transform 0.2s ease,
+                opacity 0.2s ease;
+}
+
+#plan-event-view .event-check-btn:hover,
+#plan-event-view .save-event-btn:hover,
+#my-events-view .edit-event-btn:hover,
+#my-events-view .modal-update-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+#my-events-view .view-event-btn:hover {
+    background: #30465a;
+}
+
+#my-events-view .delete-event-btn:hover {
+    background: #492d32;
+}
+
+#plan-event-view button:active,
+#my-events-view button:active {
+    transform: scale(0.98);
+}
+
+/* Better spacing for long event text */
+#my-events-view .my-event-card h3 {
+    overflow-wrap: anywhere;
+}
+
+#my-events-view .my-event-card p {
+    overflow-wrap: anywhere;
+}
+
+/* Make event cards more consistent */
+#my-events-view .my-event-card {
+    display: flex;
+    flex-direction: column;
+}
+
+#my-events-view .my-event-actions {
+    margin-top: auto;
+    padding-top: 15px;
+}
