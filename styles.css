@@ -2302,3 +2302,107 @@ body.light-mode #search-location:hover {
         width: 100%;
     }
 }
+/* =========================================
+   PHASE 5 - MY EVENTS
+========================================= */
+
+#my-events-view .my-events-section {
+    padding: 25px;
+}
+
+#my-events-view .my-events-controls {
+    display: flex;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+#my-events-view .my-events-controls input,
+#my-events-view .my-events-controls select {
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: #19191f;
+    border: 1px solid #33343c;
+    color: #f1f2f6;
+    font-family: inherit;
+}
+
+#my-events-view .my-events-controls input {
+    flex: 1;
+}
+
+#my-events-view .my-events-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+#my-events-view .my-event-card {
+    background: #1c1c22;
+    border: 1px solid #2e2e36;
+    border-radius: 18px;
+    padding: 20px;
+}
+
+#my-events-view .my-event-card h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+#my-events-view .my-event-card p {
+    color: #aeb3bf;
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+#my-events-view .event-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #273847;
+    color: #a8d6f6;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+#my-events-view .my-event-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+#my-events-view .delete-event-btn {
+    padding: 9px 13px;
+    background: #332226;
+    color: #ff9c9c;
+    border: 1px solid #503036;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#my-events-view .no-events-message {
+    text-align: center;
+    padding: 45px 20px;
+    color: #aeb3bf;
+    background: #1c1c22;
+    border: 1px dashed #34343c;
+    border-radius: 18px;
+    margin-top: 15px;
+}
+
+#my-events-view .no-events-message h3 {
+    color: #f1f2f6;
+}
+
+#my-events-view .no-events-message div {
+    font-size: 40px;
+}
+
+@media (max-width: 600px) {
+    #my-events-view .my-events-section {
+        padding: 15px;
+    }
+
+    #my-events-view .my-events-controls {
+        flex-direction: column;
+    }
+}
