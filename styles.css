@@ -2406,3 +2406,161 @@ body.light-mode #search-location:hover {
         flex-direction: column;
     }
 }
+
+/* =========================================
+   PHASE 5 - STEP 4: EVENT DETAILS & EDIT
+========================================= */
+
+#my-events-view .my-event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#my-events-view .my-event-actions button {
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 9px;
+    padding: 9px 12px;
+}
+
+#my-events-view .view-event-btn {
+    background: #253443;
+    color: #b9dcfa;
+    border: 1px solid #354c60;
+}
+
+#my-events-view .edit-event-btn {
+    background: #a8d6f6;
+    color: #111d29;
+    border: none;
+}
+
+#my-events-view .delete-event-btn {
+    background: #332226;
+    color: #ff9c9c;
+    border: 1px solid #503036;
+}
+
+/* Modal overlay */
+#my-events-view .event-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+#my-events-view .event-modal[hidden] {
+    display: none !important;
+}
+
+#my-events-view .event-modal-content {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #1c1c22;
+    border: 1px solid #34343c;
+    border-radius: 20px;
+    padding: 25px;
+}
+
+#my-events-view .event-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+#my-events-view .event-modal-header h2 {
+    margin: 0;
+}
+
+#my-events-view .close-event-modal {
+    background: transparent;
+    border: none;
+    color: #dce0e9;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#my-events-view .event-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+#my-events-view .event-modal-grid .full {
+    grid-column: 1 / -1;
+}
+
+#my-events-view .event-modal-grid input,
+#my-events-view .event-modal-grid select,
+#my-events-view .event-modal-grid textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    background: #141419;
+    border: 1px solid #34343c;
+    color: #f1f2f6;
+    font-family: inherit;
+}
+
+#my-events-view .event-modal-grid textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#my-events-view .event-modal-grid input:disabled,
+#my-events-view .event-modal-grid select:disabled,
+#my-events-view .event-modal-grid textarea:disabled {
+    opacity: 0.8;
+    cursor: default;
+}
+
+#my-events-view .event-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+#my-events-view .modal-cancel-btn,
+#my-events-view .modal-update-btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+}
+
+#my-events-view .modal-cancel-btn {
+    background: #292930;
+    border: 1px solid #34343c;
+    color: #dce0e9;
+}
+
+#my-events-view .modal-update-btn {
+    background: #a8d6f6;
+    color: #111d29;
+    border: none;
+}
+
+@media (max-width: 600px) {
+    #my-events-view .event-modal-content {
+        padding: 17px;
+    }
+
+    #my-events-view .event-modal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #my-events-view .event-modal-grid .full {
+        grid-column: auto;
+    }
+}
