@@ -877,3 +877,684 @@ function setupMobileNavigation() {
         }
     });
 }
+
+
+/* =========================================
+   PHASE 5 - PLAN EVENT (STEP 2)
+   DEMO WEATHER PREVIEW
+========================================= */
+
+// Sample weather data
+const eventWeatherDemo = {
+    emoji: "🌤️",
+    temperature: "29°C",
+    condition: "Partly Cloudy",
+    humidity: "76%",
+    wind: "12 km/h",
+    rain: "25%",
+    score: 82,
+    rating: "Good for outdoor events",
+    advice: "Conditions look generally favorable. Consider shade, drinking water, and a backup plan if the weather changes."
+};
+
+/* =========================================
+   PHASE 5 - STEP 5
+   WEATHER RISK LOGIC
+========================================= */
+
+function assessEventWeather(weather) {
+    const rain = parseFloat(weather.rain);
+    const wind = parseFloat(weather.wind);
+    const temp = parseFloat(weather.temperature);
+
+    let risk = "low";
+    let reason = "Weather conditions appear generally favorable for an outdoor event.";
+    let recommendations = [
+        "Keep drinking water available for attendees.",
+        "Prepare shade or resting areas.",
+        "Continue monitoring the weather before the event."
+    ];
+
+    // HIGH RISK
+    if (rain >= 70 || wind >= 35 || temp >= 38) {
+        risk = "high";
+        reason = "Weather conditions may create significant problems for an outdoor event.";
+
+        recommendations = [
+            "Consider postponing or moving the event indoors.",
+            "Secure tents, decorations, and temporary structures.",
+            "Prepare an emergency or evacuation plan.",
+            "Prioritize the safety of attendees and staff."
+        ];
+    }
+
+    // MODERATE RISK
+    else if (rain >= 40 || wind >= 20 || temp >= 33) {
+        risk = "moderate";
+        reason = "Some weather conditions may affect the comfort and safety of attendees.";
+
+        recommendations = [
+            "Prepare a backup indoor location if possible.",
+            "Secure lightweight decorations and equipment.",
+            "Provide shade and drinking water.",
+            "Monitor weather updates before the event."
+        ];
+    }
+
+    return {
+        risk: risk,
+        reason: reason,
+        recommendations: recommendations
+    };
+}
+
+// Display the risk assessment
+function displayEventRisk(assessment) {
+    const riskLevel = document.getElementById("eventRiskLevel");
+    const riskReason = document.getElementById("eventRiskReason");
+    const recommendationsList = document.getElementById("eventRecommendations");
+
+    if (!riskLevel || !riskReason || !recommendationsList) return;
+
+    riskLevel.className = "risk-level " + assessment.risk;
+    riskLevel.textContent = assessment.risk.toUpperCase() + " RISK";
+
+    riskReason.textContent = assessment.reason;
+
+    recommendationsList.innerHTML = "";
+
+    assessment.recommendations.forEach(function (recommendation) {
+        const li = document.createElement("li");
+        li.textContent = recommendation;
+        recommendationsList.appendChild(li);
+    });
+}
+
+// Check Weather Button
+let eventWeatherChecked = false;
+const eventCheckWeatherBtn = document.getElementById("checkWeather");
+
+if (eventCheckWeatherBtn) {
+
+    eventCheckWeatherBtn.addEventListener("click", function () {
+
+        // Get the entered location and date
+        const eventLocation = document
+            .getElementById("eventLocation")
+            .value.trim();
+
+        const eventDate = document
+            .getElementById("eventDate")
+            .value;
+
+        // Check if location and date are provided
+        if (eventLocation === "" || eventDate === "") {
+            alert("Please enter an event location and date first.");
+            return;
+        }
+
+        // Display weather icon
+        document.querySelector(
+            "#plan-event-view .weather-emoji"
+        ).textContent = eventWeatherDemo.emoji;
+
+        // Display temperature
+        document.querySelector(
+            "#plan-event-view .temp"
+        ).textContent = eventWeatherDemo.temperature;
+
+        // Display weather condition and location
+        document.querySelector(
+            "#plan-event-view .weather-state"
+        ).textContent =
+            eventWeatherDemo.condition + " · " + eventLocation;
+
+        // Display humidity
+        const eventWeatherMetrics = document.querySelectorAll(
+            "#plan-event-view .weather-metrics .metric strong"
+        );
+
+        eventWeatherMetrics[0].textContent =
+            eventWeatherDemo.humidity;
+
+        // Display wind speed
+        eventWeatherMetrics[1].textContent =
+            eventWeatherDemo.wind;
+
+        // Display rain chance
+        eventWeatherMetrics[2].textContent =
+            eventWeatherDemo.rain;
+
+        // Display weather score
+        document.querySelector(
+            "#plan-event-view .score-number"
+        ).textContent =
+            eventWeatherDemo.score + " / 100";
+
+        // Update progress bar
+        document.querySelector(
+            "#plan-event-view .event-progress span"
+        ).style.width =
+            eventWeatherDemo.score + "%";
+
+        // Update weather preview note
+        document.querySelector(
+            "#plan-event-view .event-weather-card .placeholder-note"
+        ).textContent =
+            "Sample forecast for " + eventDate +
+            ". This is demo data, not live weather.";
+
+        // Update weather suitability message
+        document.querySelector(
+            "#plan-event-view .event-suitability-card .placeholder-note"
+        ).textContent =
+            eventWeatherDemo.rating +
+            ". This score uses sample data only.";
+
+        // Update planning tip
+        document.querySelector(
+            "#plan-event-view .event-planning-tip"
+        ).innerHTML =
+            "<span>💡</span>" +
+            "<div>" +
+                "<strong>Demo Weather Tip</strong>" +
+                "<p>" + eventWeatherDemo.advice + "</p>" +
+            "</div>";
+
+        // STEP 5: Calculate and display weather risk
+        const eventRiskAssessment = assessEventWeather(eventWeatherDemo);
+
+        displayEventRisk(eventRiskAssessment);
+
+        // Confirmation message
+        alert("Sample weather preview updated!");
+
+    });
+
+}
+
+
+/* =========================================
+   PHASE 5 - STEP 3
+   SAVE EVENT + MY EVENTS
+========================================= */
+
+const EVENT_STORAGE_KEY = "eventCastSavedEvents";
+
+// Load saved events from localStorage
+function getSavedEvents() {
+    return JSON.parse(localStorage.getItem(EVENT_STORAGE_KEY) || "[]");
+}
+
+// Save events to localStorage
+function storeSavedEvents(events) {
+    localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(events));
+}
+
+// Escape text before inserting user input into HTML
+function escapeEventText(text) {
+    return String(text || "").replace(/[&<>"']/g, function (char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+// Determine event status
+function getEventStatus(event) {
+    const now = new Date();
+
+    const eventStart = new Date(event.date + "T" + event.startTime);
+    const eventEnd = new Date(event.date + "T" + event.endTime);
+
+    const today = now.toLocaleDateString();
+    const eventDay = new Date(event.date + "T00:00:00").toLocaleDateString();
+
+    if (now > eventEnd) {
+        return "Completed";
+    }
+
+    if (today === eventDay) {
+        return "Today";
+    }
+
+    return "Upcoming";
+}
+
+// Format date for display
+function formatEventDate(dateString) {
+    const date = new Date(dateString + "T00:00:00");
+
+    return date.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
+}
+
+// Format time for display
+function formatEventTime(timeString) {
+    const [hour, minute] = timeString.split(":");
+    const date = new Date();
+    date.setHours(Number(hour), Number(minute));
+
+    return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+// Render My Events
+function renderMyEvents() {
+    const eventsList = document.getElementById("myEventsList");
+    const noEventsMessage = document.getElementById("noEventsMessage");
+    const searchInput = document.getElementById("searchMyEvents");
+    const filterSelect = document.getElementById("filterMyEvents");
+
+    if (!eventsList || !noEventsMessage) return;
+
+    const events = getSavedEvents();
+
+    const searchText = searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
+
+    const filterValue = filterSelect
+        ? filterSelect.value
+        : "all";
+
+    const filteredEvents = events.filter(function (event) {
+        const status = getEventStatus(event);
+
+        const matchesSearch =
+            event.name.toLowerCase().includes(searchText) ||
+            event.location.toLowerCase().includes(searchText) ||
+            event.type.toLowerCase().includes(searchText);
+
+        const matchesFilter =
+            filterValue === "all" ||
+            status.toLowerCase() === filterValue;
+
+        return matchesSearch && matchesFilter;
+    });
+
+    eventsList.innerHTML = "";
+
+    if (filteredEvents.length === 0) {
+        noEventsMessage.style.display = "block";
+
+        if (events.length > 0) {
+            noEventsMessage.querySelector("h3").textContent = "No Matching Events";
+            noEventsMessage.querySelector("p").textContent =
+                "Try changing your search or filter.";
+        } else {
+            noEventsMessage.querySelector("h3").textContent = "No Events Yet";
+            noEventsMessage.querySelector("p").textContent =
+                "Your saved events will appear here after you create one.";
+        }
+
+        return;
+    }
+
+    noEventsMessage.style.display = "none";
+
+    filteredEvents.forEach(function (event) {
+        const status = getEventStatus(event);
+
+        const eventCard = document.createElement("article");
+        eventCard.className = "my-event-card";
+
+        eventCard.innerHTML = `
+            <span class="event-status">${escapeEventText(status)}</span>
+
+            <span class="weather-risk-badge ${getWeatherRiskClass(event.weatherRisk || "Moderate")}">
+                ${escapeEventText(event.weatherRisk || "Moderate")} Weather Risk
+            </span>
+
+            <h3>${escapeEventText(event.name)}</h3>
+
+            <p>📌 ${escapeEventText(event.location)}</p>
+            <p>📅 ${escapeEventText(formatEventDate(event.date))}</p>
+            <p>🕒 ${escapeEventText(formatEventTime(event.startTime))}
+               – ${escapeEventText(formatEventTime(event.endTime))}</p>
+            <p>🏷️ ${escapeEventText(event.type)}</p>
+
+            <div class="event-recommendation">
+               <strong>💡 Weather Recommendation</strong>
+               <p>${escapeEventText(event.weatherRecommendation || getWeatherRecommendation(event.weatherRisk || "Moderate"))}</p>
+            </div>
+
+            <div class="my-event-actions">
+                <button class="view-event-btn" data-event-id="${escapeEventText(event.id)}">
+                    View Details
+                </button>
+                <button class="edit-event-btn" data-event-id="${escapeEventText(event.id)}">
+                    Edit
+                </button>
+                <button class="delete-event-btn" data-event-id="${escapeEventText(event.id)}">
+                    Delete
+                </button>
+            </div>
+   `;
+
+        eventsList.appendChild(eventCard);
+    });
+
+    // View Details buttons
+eventsList.querySelectorAll(".view-event-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+        openEventModal(button.dataset.eventId, false);
+    });
+});
+
+// Edit buttons
+eventsList.querySelectorAll(".edit-event-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+        openEventModal(button.dataset.eventId, true);
+    });
+});
+
+// Delete buttons
+eventsList.querySelectorAll(".delete-event-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+        const eventId = button.dataset.eventId;
+
+        if (!confirm("Are you sure you want to delete this event?")) {
+            return;
+        }
+
+        const updatedEvents = getSavedEvents().filter(function (event) {
+            return String(event.id) !== String(eventId);
+        });
+
+        storeSavedEvents(updatedEvents);
+        renderMyEvents();
+    });
+});
+}
+
+// Save Event button
+const eventSaveBtn = document.getElementById("saveEvent");
+
+if (eventSaveBtn) {
+    eventSaveBtn.addEventListener("click", function () {
+
+        const name = document.getElementById("eventName").value.trim();
+        const type = document.getElementById("eventType").value;
+        const location = document.getElementById("eventLocation").value.trim();
+        const date = document.getElementById("eventDate").value;
+        const startTime = document.getElementById("eventStart").value;
+        const endTime = document.getElementById("eventEnd").value;
+        const description = document.getElementById("eventDesc").value.trim();
+
+        // Check required fields
+        if (!name || !type || !location || !date || !startTime || !endTime) {
+            alert("Please complete all required event information.");
+            return;
+        }
+
+        // Require weather preview first
+        if (!eventWeatherChecked) {
+            alert("Please click Check Weather before saving your event.");
+            return;
+        }
+
+        // Check end time
+        if (endTime <= startTime) {
+            alert("End time must be later than the start time.");
+            return;
+        }
+
+        // Check if event date is in the past
+        const eventDateTime = new Date(date + "T" + startTime);
+
+        if (eventDateTime < new Date()) {
+            alert("Please choose a future date and time.");
+            return;
+        }
+
+        const eventRisk = getWeatherRisk(eventWeatherDemo.score);
+
+const newEvent = {
+    id: Date.now(),
+    name: name,
+    type: type,
+    location: location,
+    date: date,
+    startTime: startTime,
+    endTime: endTime,
+    description: description,
+
+    weatherScore: eventWeatherDemo.score,
+    weatherRisk: eventRisk,
+    weatherRecommendation: getWeatherRecommendation(eventRisk),
+
+    createdAt: new Date().toISOString()
+};
+        // Save to localStorage
+        const savedEvents = getSavedEvents();
+        savedEvents.push(newEvent);
+        storeSavedEvents(savedEvents);
+
+        alert("Your event has been successfully saved!");
+
+        // Reset form and weather check
+        document.getElementById("eventForm").reset();
+        eventWeatherChecked = false;
+        resetEventRisk();
+
+        // Reset weather preview
+        document.querySelector("#plan-event-view .weather-emoji").textContent = "🌤️";
+        document.querySelector("#plan-event-view .temp").textContent = "--°C";
+        document.querySelector("#plan-event-view .weather-state").textContent =
+            "Choose date and location";
+
+        document.querySelector("#plan-event-view .score-number").textContent = "-- / 100";
+        document.querySelector("#plan-event-view .event-progress span").style.width = "0%";
+
+        // Refresh My Events
+        renderMyEvents();
+    });
+}
+
+// Search events
+const searchMyEvents = document.getElementById("searchMyEvents");
+
+if (searchMyEvents) {
+    searchMyEvents.addEventListener("input", renderMyEvents);
+}
+
+// Filter events
+const filterMyEvents = document.getElementById("filterMyEvents");
+
+if (filterMyEvents) {
+    filterMyEvents.addEventListener("change", renderMyEvents);
+}
+
+// Initial render
+renderMyEvents();
+
+// Reset weather check when event location or date changes
+["eventLocation", "eventDate"].forEach(function (id) {
+    const input = document.getElementById(id);
+
+    if (input) {
+        input.addEventListener("input", function () {
+            eventWeatherChecked = false;
+            resetEventRisk();
+        });
+
+        input.addEventListener("change", function () {
+            eventWeatherChecked = false;
+            resetEventRisk();
+        });
+    }
+});git 
+
+
+/* =========================================
+   PHASE 5 - STEP 4
+   VIEW DETAILS + EDIT EVENT
+========================================= */
+
+const eventModal = document.getElementById("eventModal");
+const editEventForm = document.getElementById("editEventForm");
+
+function openEventModal(eventId, editMode) {
+    const event = getSavedEvents().find(function (item) {
+        return String(item.id) === String(eventId);
+    });
+
+    if (!event || !eventModal) return;
+
+    // Fill modal fields
+    document.getElementById("editEventId").value = event.id;
+    document.getElementById("editEventName").value = event.name;
+    document.getElementById("editEventType").value = event.type;
+    document.getElementById("editEventLocation").value = event.location;
+    document.getElementById("editEventDate").value = event.date;
+    document.getElementById("editEventStart").value = event.startTime;
+    document.getElementById("editEventEnd").value = event.endTime;
+    document.getElementById("editEventDesc").value = event.description || "";
+
+    // Switch between view mode and edit mode
+    const fields = editEventForm.querySelectorAll(
+        "input:not(#editEventId), select, textarea"
+    );
+
+    fields.forEach(function (field) {
+        field.disabled = !editMode;
+    });
+
+    document.getElementById("eventModalTitle").textContent =
+        editMode ? "Edit Event" : "Event Details";
+
+    document.getElementById("updateEventBtn").style.display =
+        editMode ? "inline-block" : "none";
+
+    document.getElementById("cancelEditEvent").textContent =
+        editMode ? "Cancel" : "Close";
+
+    eventModal.hidden = false;
+}
+
+// Close modal
+function closeEventModal() {
+    if (eventModal) {
+        eventModal.hidden = true;
+    }
+
+    editEventForm.reset();
+}
+
+// Close button
+document.getElementById("closeEventModal").addEventListener("click", closeEventModal);
+
+// Cancel / Close button
+document.getElementById("cancelEditEvent").addEventListener("click", closeEventModal);
+
+// Close modal when clicking outside
+eventModal.addEventListener("click", function (event) {
+    if (event.target === eventModal) {
+        closeEventModal();
+    }
+});
+
+const existingEvent = getSavedEvents().find(function (event) {
+    return String(event.id) === String(eventId);
+});
+
+const updatedEvent = {
+    id: eventId,
+    name: document.getElementById("editEventName").value.trim(),
+    type: document.getElementById("editEventType").value,
+    location: document.getElementById("editEventLocation").value.trim(),
+    date: document.getElementById("editEventDate").value,
+    startTime: document.getElementById("editEventStart").value,
+    endTime: document.getElementById("editEventEnd").value,
+    description: document.getElementById("editEventDesc").value.trim(),
+
+    weatherScore: existingEvent ? existingEvent.weatherScore : eventWeatherDemo.score,
+    weatherRisk: existingEvent ? existingEvent.weatherRisk : getWeatherRisk(eventWeatherDemo.score),
+    weatherRecommendation: existingEvent
+        ? existingEvent.weatherRecommendation
+        : getWeatherRecommendation(getWeatherRisk(eventWeatherDemo.score))
+};
+    if (
+        !updatedEvent.name ||
+        !updatedEvent.type ||
+        !updatedEvent.location ||
+        !updatedEvent.date ||
+        !updatedEvent.startTime ||
+        !updatedEvent.endTime
+    ) {
+        alert("Please complete all required fields.");
+        return;
+    }
+
+    if (updatedEvent.endTime <= updatedEvent.startTime) {
+        alert("End time must be later than the start time.");
+        return;
+    }
+
+    const events = getSavedEvents();
+
+    const updatedEvents = events.map(function (event) {
+        if (String(event.id) === String(eventId)) {
+            return updatedEvent;
+        }
+
+        return event;
+    });
+
+    storeSavedEvents(updatedEvents);
+
+    alert("Event updated successfully!");
+
+    closeEventModal();
+    renderMyEvents();
+
+});
+
+
+/* =========================================
+   PHASE 5 - STEP 5
+   WEATHER RISK & RECOMMENDATIONS
+========================================= */
+
+// Determine the weather risk level
+function getWeatherRisk(score) {
+    if (score >= 70) {
+        return "Low";
+    } else if (score >= 40) {
+        return "Moderate";
+    } else {
+        return "High";
+    }
+}
+
+// Get recommendations based on weather risk
+function getWeatherRecommendation(risk) {
+    if (risk === "Low") {
+        return "Weather conditions look favorable. Prepare drinking water, sun protection, and basic event supplies.";
+    } else if (risk === "Moderate") {
+        return "Be prepared for possible weather changes. Provide shelter, monitor the forecast, and prepare a backup plan.";
+    } else {
+        return "Weather conditions may be unfavorable. Consider postponing, relocating indoors, or reviewing your event safety plan.";
+    }
+}
+
+// Risk color class
+function getWeatherRiskClass(risk) {
+    if (risk === "Low") {
+        return "risk-low";
+    } else if (risk === "Moderate") {
+        return "risk-moderate";
+    } else {
+        return "risk-high";
+    }
+}
