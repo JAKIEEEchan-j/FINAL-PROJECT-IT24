@@ -1131,47 +1131,62 @@ function renderMyEvents() {
         eventCard.className = "my-event-card";
 
         eventCard.innerHTML = `
-            <span class="event-status">${escapeEventText(status)}</span>
-            <h3>${escapeEventText(event.name)}</h3>
+    <span class="event-status">${escapeEventText(status)}</span>
+    <h3>${escapeEventText(event.name)}</h3>
 
-            <p>📌 ${escapeEventText(event.location)}</p>
-            <p>📅 ${escapeEventText(formatEventDate(event.date))}</p>
-            <p>🕒 ${escapeEventText(formatEventTime(event.startTime))}
-                – ${escapeEventText(formatEventTime(event.endTime))}</p>
-            <p>🏷️ ${escapeEventText(event.type)}</p>
+    <p>📌 ${escapeEventText(event.location)}</p>
+    <p>📅 ${escapeEventText(formatEventDate(event.date))}</p>
+    <p>🕒 ${escapeEventText(formatEventTime(event.startTime))}
+        – ${escapeEventText(formatEventTime(event.endTime))}</p>
+    <p>🏷️ ${escapeEventText(event.type)}</p>
 
-            ${event.description
-                ? `<p>${escapeEventText(event.description)}</p>`
-                : ""}
-
-            <div class="my-event-actions">
-                <button class="delete-event-btn"
-                    data-event-id="${escapeEventText(event.id)}">
-                    Delete Event
-                </button>
-            </div>
-        `;
+    <div class="my-event-actions">
+        <button class="view-event-btn" data-event-id="${escapeEventText(event.id)}">
+            View Details
+        </button>
+        <button class="edit-event-btn" data-event-id="${escapeEventText(event.id)}">
+            Edit
+        </button>
+        <button class="delete-event-btn" data-event-id="${escapeEventText(event.id)}">
+            Delete
+        </button>
+    </div>
+`;
 
         eventsList.appendChild(eventCard);
     });
 
-    // Delete buttons
-    eventsList.querySelectorAll(".delete-event-btn").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const eventId = button.dataset.eventId;
-
-            if (!confirm("Are you sure you want to delete this event?")) {
-                return;
-            }
-
-            const updatedEvents = getSavedEvents().filter(function (event) {
-                return String(event.id) !== String(eventId);
-            });
-
-            storeSavedEvents(updatedEvents);
-            renderMyEvents();
-        });
+    // View Details buttons
+eventsList.querySelectorAll(".view-event-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+        openEventModal(button.dataset.eventId, false);
     });
+});
+
+// Edit buttons
+eventsList.querySelectorAll(".edit-event-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+        openEventModal(button.dataset.eventId, true);
+    });
+});
+
+// Delete buttons
+eventsList.querySelectorAll(".delete-event-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+        const eventId = button.dataset.eventId;
+
+        if (!confirm("Are you sure you want to delete this event?")) {
+            return;
+        }
+
+        const updatedEvents = getSavedEvents().filter(function (event) {
+            return String(event.id) !== String(eventId);
+        });
+
+        storeSavedEvents(updatedEvents);
+        renderMyEvents();
+    });
+});
 }
 
 // Save Event button
@@ -1283,3 +1298,124 @@ renderMyEvents();
         });
     }
 });git 
+
+
+/* =========================================
+   PHASE 5 - STEP 4
+   VIEW DETAILS + EDIT EVENT
+========================================= */
+
+const eventModal = document.getElementById("eventModal");
+const editEventForm = document.getElementById("editEventForm");
+
+function openEventModal(eventId, editMode) {
+    const event = getSavedEvents().find(function (item) {
+        return String(item.id) === String(eventId);
+    });
+
+    if (!event || !eventModal) return;
+
+    // Fill modal fields
+    document.getElementById("editEventId").value = event.id;
+    document.getElementById("editEventName").value = event.name;
+    document.getElementById("editEventType").value = event.type;
+    document.getElementById("editEventLocation").value = event.location;
+    document.getElementById("editEventDate").value = event.date;
+    document.getElementById("editEventStart").value = event.startTime;
+    document.getElementById("editEventEnd").value = event.endTime;
+    document.getElementById("editEventDesc").value = event.description || "";
+
+    // Switch between view mode and edit mode
+    const fields = editEventForm.querySelectorAll(
+        "input:not(#editEventId), select, textarea"
+    );
+
+    fields.forEach(function (field) {
+        field.disabled = !editMode;
+    });
+
+    document.getElementById("eventModalTitle").textContent =
+        editMode ? "Edit Event" : "Event Details";
+
+    document.getElementById("updateEventBtn").style.display =
+        editMode ? "inline-block" : "none";
+
+    document.getElementById("cancelEditEvent").textContent =
+        editMode ? "Cancel" : "Close";
+
+    eventModal.hidden = false;
+}
+
+// Close modal
+function closeEventModal() {
+    if (eventModal) {
+        eventModal.hidden = true;
+    }
+
+    editEventForm.reset();
+}
+
+// Close button
+document.getElementById("closeEventModal").addEventListener("click", closeEventModal);
+
+// Cancel / Close button
+document.getElementById("cancelEditEvent").addEventListener("click", closeEventModal);
+
+// Close modal when clicking outside
+eventModal.addEventListener("click", function (event) {
+    if (event.target === eventModal) {
+        closeEventModal();
+    }
+});
+
+// Update Event
+editEventForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const eventId = document.getElementById("editEventId").value;
+
+    const updatedEvent = {
+        id: eventId,
+        name: document.getElementById("editEventName").value.trim(),
+        type: document.getElementById("editEventType").value,
+        location: document.getElementById("editEventLocation").value.trim(),
+        date: document.getElementById("editEventDate").value,
+        startTime: document.getElementById("editEventStart").value,
+        endTime: document.getElementById("editEventEnd").value,
+        description: document.getElementById("editEventDesc").value.trim()
+    };
+
+    if (
+        !updatedEvent.name ||
+        !updatedEvent.type ||
+        !updatedEvent.location ||
+        !updatedEvent.date ||
+        !updatedEvent.startTime ||
+        !updatedEvent.endTime
+    ) {
+        alert("Please complete all required fields.");
+        return;
+    }
+
+    if (updatedEvent.endTime <= updatedEvent.startTime) {
+        alert("End time must be later than the start time.");
+        return;
+    }
+
+    const events = getSavedEvents();
+
+    const updatedEvents = events.map(function (event) {
+        if (String(event.id) === String(eventId)) {
+            return updatedEvent;
+        }
+
+        return event;
+    });
+
+    storeSavedEvents(updatedEvents);
+
+    alert("Event updated successfully!");
+
+    closeEventModal();
+    renderMyEvents();
+});
