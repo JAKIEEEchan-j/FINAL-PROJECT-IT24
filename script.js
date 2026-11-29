@@ -1209,27 +1209,37 @@ function renderMyEvents() {
         eventCard.className = "my-event-card";
 
         eventCard.innerHTML = `
-    <span class="event-status">${escapeEventText(status)}</span>
-    <h3>${escapeEventText(event.name)}</h3>
+            <span class="event-status">${escapeEventText(status)}</span>
 
-    <p>📌 ${escapeEventText(event.location)}</p>
-    <p>📅 ${escapeEventText(formatEventDate(event.date))}</p>
-    <p>🕒 ${escapeEventText(formatEventTime(event.startTime))}
-        – ${escapeEventText(formatEventTime(event.endTime))}</p>
-    <p>🏷️ ${escapeEventText(event.type)}</p>
+            <span class="weather-risk-badge ${getWeatherRiskClass(event.weatherRisk || "Moderate")}">
+                ${escapeEventText(event.weatherRisk || "Moderate")} Weather Risk
+            </span>
 
-    <div class="my-event-actions">
-        <button class="view-event-btn" data-event-id="${escapeEventText(event.id)}">
-            View Details
-        </button>
-        <button class="edit-event-btn" data-event-id="${escapeEventText(event.id)}">
-            Edit
-        </button>
-        <button class="delete-event-btn" data-event-id="${escapeEventText(event.id)}">
-            Delete
-        </button>
-    </div>
-`;
+            <h3>${escapeEventText(event.name)}</h3>
+
+            <p>📌 ${escapeEventText(event.location)}</p>
+            <p>📅 ${escapeEventText(formatEventDate(event.date))}</p>
+            <p>🕒 ${escapeEventText(formatEventTime(event.startTime))}
+               – ${escapeEventText(formatEventTime(event.endTime))}</p>
+            <p>🏷️ ${escapeEventText(event.type)}</p>
+
+            <div class="event-recommendation">
+               <strong>💡 Weather Recommendation</strong>
+               <p>${escapeEventText(event.weatherRecommendation || getWeatherRecommendation(event.weatherRisk || "Moderate"))}</p>
+            </div>
+
+            <div class="my-event-actions">
+                <button class="view-event-btn" data-event-id="${escapeEventText(event.id)}">
+                    View Details
+                </button>
+                <button class="edit-event-btn" data-event-id="${escapeEventText(event.id)}">
+                    Edit
+                </button>
+                <button class="delete-event-btn" data-event-id="${escapeEventText(event.id)}">
+                    Delete
+                </button>
+            </div>
+   `;
 
         eventsList.appendChild(eventCard);
     });
@@ -1307,19 +1317,24 @@ if (eventSaveBtn) {
             return;
         }
 
-        // Create event object
-        const newEvent = {
-            id: Date.now(),
-            name: name,
-            type: type,
-            location: location,
-            date: date,
-            startTime: startTime,
-            endTime: endTime,
-            description: description,
-            createdAt: new Date().toISOString()
-        };
+        const eventRisk = getWeatherRisk(eventWeatherDemo.score);
 
+const newEvent = {
+    id: Date.now(),
+    name: name,
+    type: type,
+    location: location,
+    date: date,
+    startTime: startTime,
+    endTime: endTime,
+    description: description,
+
+    weatherScore: eventWeatherDemo.score,
+    weatherRisk: eventRisk,
+    weatherRecommendation: getWeatherRecommendation(eventRisk),
+
+    createdAt: new Date().toISOString()
+};
         // Save to localStorage
         const savedEvents = getSavedEvents();
         savedEvents.push(newEvent);
@@ -1449,23 +1464,26 @@ eventModal.addEventListener("click", function (event) {
     }
 });
 
-// Update Event
-editEventForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+const existingEvent = getSavedEvents().find(function (event) {
+    return String(event.id) === String(eventId);
+});
 
-    const eventId = document.getElementById("editEventId").value;
+const updatedEvent = {
+    id: eventId,
+    name: document.getElementById("editEventName").value.trim(),
+    type: document.getElementById("editEventType").value,
+    location: document.getElementById("editEventLocation").value.trim(),
+    date: document.getElementById("editEventDate").value,
+    startTime: document.getElementById("editEventStart").value,
+    endTime: document.getElementById("editEventEnd").value,
+    description: document.getElementById("editEventDesc").value.trim(),
 
-    const updatedEvent = {
-        id: eventId,
-        name: document.getElementById("editEventName").value.trim(),
-        type: document.getElementById("editEventType").value,
-        location: document.getElementById("editEventLocation").value.trim(),
-        date: document.getElementById("editEventDate").value,
-        startTime: document.getElementById("editEventStart").value,
-        endTime: document.getElementById("editEventEnd").value,
-        description: document.getElementById("editEventDesc").value.trim()
-    };
-
+    weatherScore: existingEvent ? existingEvent.weatherScore : eventWeatherDemo.score,
+    weatherRisk: existingEvent ? existingEvent.weatherRisk : getWeatherRisk(eventWeatherDemo.score),
+    weatherRecommendation: existingEvent
+        ? existingEvent.weatherRecommendation
+        : getWeatherRecommendation(getWeatherRisk(eventWeatherDemo.score))
+};
     if (
         !updatedEvent.name ||
         !updatedEvent.type ||
@@ -1499,4 +1517,44 @@ editEventForm.addEventListener("submit", function (event) {
 
     closeEventModal();
     renderMyEvents();
+
 });
+
+
+/* =========================================
+   PHASE 5 - STEP 5
+   WEATHER RISK & RECOMMENDATIONS
+========================================= */
+
+// Determine the weather risk level
+function getWeatherRisk(score) {
+    if (score >= 70) {
+        return "Low";
+    } else if (score >= 40) {
+        return "Moderate";
+    } else {
+        return "High";
+    }
+}
+
+// Get recommendations based on weather risk
+function getWeatherRecommendation(risk) {
+    if (risk === "Low") {
+        return "Weather conditions look favorable. Prepare drinking water, sun protection, and basic event supplies.";
+    } else if (risk === "Moderate") {
+        return "Be prepared for possible weather changes. Provide shelter, monitor the forecast, and prepare a backup plan.";
+    } else {
+        return "Weather conditions may be unfavorable. Consider postponing, relocating indoors, or reviewing your event safety plan.";
+    }
+}
+
+// Risk color class
+function getWeatherRiskClass(risk) {
+    if (risk === "Low") {
+        return "risk-low";
+    } else if (risk === "Moderate") {
+        return "risk-moderate";
+    } else {
+        return "risk-high";
+    }
+}
