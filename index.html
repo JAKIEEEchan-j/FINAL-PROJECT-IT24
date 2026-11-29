@@ -384,13 +384,39 @@
 </section>
 
 
-        <!-- MY EVENTS VIEW -->
-        <section class="page-view" id="my-events-view" hidden>
-            <section class="events-section">
+<!-- MY EVENTS VIEW -->
+<section class="page-view" id="my-events-view" hidden>
+    <section class="events-section my-events-section">
+        <div class="my-events-header">
+            <div>
                 <h2>My Events</h2>
-                <p>Your saved events will appear here.</p>
-            </section>
-        </section>
+                <p>Manage your saved outdoor events.</p>
+            </div>
+        </div>
+
+        <div class="my-events-controls">
+            <input type="text" id="searchMyEvents"
+                   placeholder="Search your events...">
+
+            <select id="filterMyEvents">
+                <option value="all">All Events</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="today">Today</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+
+        <div id="myEventsList" class="my-events-list">
+            <!-- Saved event cards will appear here -->
+        </div>
+
+        <div id="noEventsMessage" class="no-events-message">
+            <div>📅</div>
+            <h3>No Events Yet</h3>
+            <p>Your saved events will appear here after you create one.</p>
+        </div>
+    </section>
+</section>
 
         <!-- WEATHER ALERTS VIEW -->
         <section class="page-view" id="alerts-view" hidden>
