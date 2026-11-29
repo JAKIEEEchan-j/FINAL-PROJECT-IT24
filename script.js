@@ -897,6 +897,79 @@ const eventWeatherDemo = {
     advice: "Conditions look generally favorable. Consider shade, drinking water, and a backup plan if the weather changes."
 };
 
+/* =========================================
+   PHASE 5 - STEP 5
+   WEATHER RISK LOGIC
+========================================= */
+
+function assessEventWeather(weather) {
+    const rain = parseFloat(weather.rain);
+    const wind = parseFloat(weather.wind);
+    const temp = parseFloat(weather.temperature);
+
+    let risk = "low";
+    let reason = "Weather conditions appear generally favorable for an outdoor event.";
+    let recommendations = [
+        "Keep drinking water available for attendees.",
+        "Prepare shade or resting areas.",
+        "Continue monitoring the weather before the event."
+    ];
+
+    // HIGH RISK
+    if (rain >= 70 || wind >= 35 || temp >= 38) {
+        risk = "high";
+        reason = "Weather conditions may create significant problems for an outdoor event.";
+
+        recommendations = [
+            "Consider postponing or moving the event indoors.",
+            "Secure tents, decorations, and temporary structures.",
+            "Prepare an emergency or evacuation plan.",
+            "Prioritize the safety of attendees and staff."
+        ];
+    }
+
+    // MODERATE RISK
+    else if (rain >= 40 || wind >= 20 || temp >= 33) {
+        risk = "moderate";
+        reason = "Some weather conditions may affect the comfort and safety of attendees.";
+
+        recommendations = [
+            "Prepare a backup indoor location if possible.",
+            "Secure lightweight decorations and equipment.",
+            "Provide shade and drinking water.",
+            "Monitor weather updates before the event."
+        ];
+    }
+
+    return {
+        risk: risk,
+        reason: reason,
+        recommendations: recommendations
+    };
+}
+
+// Display the risk assessment
+function displayEventRisk(assessment) {
+    const riskLevel = document.getElementById("eventRiskLevel");
+    const riskReason = document.getElementById("eventRiskReason");
+    const recommendationsList = document.getElementById("eventRecommendations");
+
+    if (!riskLevel || !riskReason || !recommendationsList) return;
+
+    riskLevel.className = "risk-level " + assessment.risk;
+    riskLevel.textContent = assessment.risk.toUpperCase() + " RISK";
+
+    riskReason.textContent = assessment.reason;
+
+    recommendationsList.innerHTML = "";
+
+    assessment.recommendations.forEach(function (recommendation) {
+        const li = document.createElement("li");
+        li.textContent = recommendation;
+        recommendationsList.appendChild(li);
+    });
+}
+
 // Check Weather Button
 let eventWeatherChecked = false;
 const eventCheckWeatherBtn = document.getElementById("checkWeather");
@@ -987,6 +1060,11 @@ if (eventCheckWeatherBtn) {
                 "<strong>Demo Weather Tip</strong>" +
                 "<p>" + eventWeatherDemo.advice + "</p>" +
             "</div>";
+
+        // STEP 5: Calculate and display weather risk
+        const eventRiskAssessment = assessEventWeather(eventWeatherDemo);
+
+        displayEventRisk(eventRiskAssessment);
 
         // Confirmation message
         alert("Sample weather preview updated!");
@@ -1252,6 +1330,7 @@ if (eventSaveBtn) {
         // Reset form and weather check
         document.getElementById("eventForm").reset();
         eventWeatherChecked = false;
+        resetEventRisk();
 
         // Reset weather preview
         document.querySelector("#plan-event-view .weather-emoji").textContent = "🌤️";
@@ -1291,10 +1370,12 @@ renderMyEvents();
     if (input) {
         input.addEventListener("input", function () {
             eventWeatherChecked = false;
+            resetEventRisk();
         });
 
         input.addEventListener("change", function () {
             eventWeatherChecked = false;
+            resetEventRisk();
         });
     }
 });git 
