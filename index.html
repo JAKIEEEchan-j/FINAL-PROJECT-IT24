@@ -5,248 +5,624 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="EventCast - Weather monitoring and outdoor event planning in the Philippines.">
-
     <title>EventCast - Weather for Every Event</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛅</text></svg>">
 
-    <link rel="stylesheet" href="styles.css">
+    <!-- Leaflet first, so our own styles can override it -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
+    <!-- ICON SPRITE: draw an icon anywhere with <svg class="ic"><use href="#i-name"/></svg> -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
+            <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+            <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+            <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+            <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+            <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+            <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+            <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+            <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></symbol>
+            <symbol id="i-wind" viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></symbol>
+            <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></symbol>
+            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+            <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol>
+            <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+            <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+            <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
+            <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+        </defs>
+    </svg>
+
     <!-- SIDEBAR -->
     <aside class="sidebar" id="main-sidebar">
         <div class="logo">
-            <h2>☀ EventCast</h2>
+            <span class="logo-mark" data-weather-icon="2"></span>
+            <h2>Event<span>Cast</span></h2>
             <p>Weather for Every Event</p>
         </div>
 
-        <nav id="main-navigation">
-            <a href="#dashboard" class="active" data-page="dashboard">Dashboard</a>
-            <a href="#weather" data-page="weather">Weather</a>
-            <a href="#locations" data-page="locations">Locations</a>
-            <a href="#plan-event" data-page="plan-event">Plan Event</a>
-            <a href="#my-events" data-page="my-events">My Events</a>
-            <a href="#alerts" data-page="alerts">Weather Alerts</a>
-            <a href="#settings" data-page="settings">Settings</a>
+        <nav id="main-navigation" aria-label="Main navigation">
+            <a href="#home" class="active" data-page="home"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+            <a href="#dashboard" data-page="dashboard"><svg class="ic"><use href="#i-grid"/></svg>Dashboard</a>
+            <a href="#weather" data-page="weather"><svg class="ic"><use href="#i-cloud"/></svg>Weather</a>
+            <a href="#locations" data-page="locations"><svg class="ic"><use href="#i-pin"/></svg>Locations</a>
+            <a href="#plan-event" data-page="plan-event"><svg class="ic"><use href="#i-calendar"/></svg>Plan Event</a>
+            <a href="#my-events" data-page="my-events"><svg class="ic"><use href="#i-bookmark"/></svg>My Events</a>
+            <a href="#alerts" data-page="alerts"><svg class="ic"><use href="#i-alert"/></svg>Weather Alerts</a>
+            <a href="#settings" data-page="settings"><svg class="ic"><use href="#i-gear"/></svg>Settings</a>
         </nav>
+
+        <p class="sidebar-credit">
+            Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>
+        </p>
     </aside>
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-       
-<header class="topbar">
-    <button
-        type="button"
-        id="mobile-menu-toggle"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="main-sidebar"
-    >
-        ☰
-    </button>
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <button type="button" id="mobile-menu-toggle" aria-label="Open navigation menu"
+                aria-expanded="false" aria-controls="main-sidebar">
+                <svg class="ic"><use href="#i-menu"/></svg>
+            </button>
 
-    <div>
-        <h1 id="page-title">Dashboard</h1>
-        <p id="page-description">Welcome to your EventCast dashboard.</p>
-    </div>
-
-    <button id="theme-toggle" type="button" aria-label="Toggle dark and light mode">
-        Toggle Theme
-    </button>
-</header>
-
-
-        <!-- DASHBOARD VIEW -->
-        <section class="page-view" id="dashboard-view">
-
-            <section class="welcome">
-                <h2>Welcome to EventCast!</h2>
-                <p>Monitor weather conditions and plan safer outdoor events.</p>
-            </section>
-
-           
-<section class="weather-card">
-    <div>
-        <h2>Current Weather</h2>
-        <h3 id="weather-location">Manila, Philippines</h3>
-        <h1 id="current-temperature">--°C</h1>
-
-        <p id="weather-description" aria-live="polite">
-            Loading weather data...
-        </p>
-
-        <div id="weather-loading" class="weather-loading" role="status">
-            <span class="loading-spinner"></span>
-            <span>Getting latest weather...</span>
-        </div>
-
-        <button type="button" id="retry-weather" hidden>
-            <span>↻</span> Try Again
-        </button>
-    </div>
-
-    <div class="weather-icon" id="weather-icon">🌤️</div>
-</section>
-
-
-            <!-- STATISTICS -->
-            <section class="stats">
-                <div class="stat-card">
-                    <h3>Upcoming Events</h3>
-                    <h2 id="event-count">0</h2>
+            <div class="search-wrap">
+                <div class="search-box" id="search-box">
+                    <button type="button" id="search-location" aria-label="Search location">
+                        <svg class="ic"><use href="#i-search"/></svg>
+                    </button>
+                    <input type="text" id="location-search" placeholder="Search for a city or location in the Philippines..."
+                        autocomplete="off" aria-label="Search for a location">
+                    <button type="button" id="clear-location-search" aria-label="Clear search">
+                        <svg class="ic"><use href="#i-x"/></svg>
+                    </button>
                 </div>
+                <div id="location-results" class="location-results" aria-live="polite"></div>
+            </div>
 
-                <div class="stat-card">
-                    <h3>Monitored Locations</h3>
-                    <h2 id="location-count">1</h2>
+            <button id="theme-toggle" type="button" aria-label="Toggle night and light mode" aria-pressed="false">
+                <span class="tt-sun"><svg class="ic"><use href="#i-sun"/></svg></span>
+                <span class="tt-moon"><svg class="ic"><use href="#i-moon"/></svg></span>
+            </button>
+
+            <a class="avatar" href="#settings" aria-label="Settings"><svg class="ic"><use href="#i-user"/></svg></a>
+        </header>
+
+        <!-- ================= HOME ================= -->
+        <section class="page-view" id="home-view" hidden>
+
+            <!-- WELCOME BANNER (photo is set in styles.css) -->
+            <div class="home-banner">
+                <div class="home-banner-text">
+                    <p class="eyebrow">WEATHER FOR EVERY EVENT</p>
+                    <h1>Welcome to <span>EventCast</span></h1>
+                    <p class="home-tagline">Plan. Prepare. Enjoy.</p>
+                    <p class="home-desc">Your outdoor event companion in the Philippines, with real-time weather, event planning and smart weather alerts.</p>
+                    <button type="button" id="explore-features" class="btn btn-primary">Explore Features <svg class="ic"><use href="#i-arrow"/></svg></button>
                 </div>
+                <p class="photo-credit">Photo: aeracruz</p>
+            </div>
 
-                <div class="stat-card">
+            <!-- 4 SHORTCUT CARDS -->
+            <div class="feature-cards" id="home-features">
+                <a class="card feature-card" href="#weather">
+                    <span class="feature-icon"><svg class="ic"><use href="#i-cloud"/></svg></span>
+                    <h3>Weather</h3>
+                    <p>Check current conditions and the 7-day forecast.</p>
+                    <span class="feature-go">Open <svg class="ic"><use href="#i-arrow"/></svg></span>
+                </a>
+                <a class="card feature-card" href="#plan-event">
+                    <span class="feature-icon"><svg class="ic"><use href="#i-calendar"/></svg></span>
+                    <h3>Plan Event</h3>
+                    <p>Set up your event and see if the weather suits it.</p>
+                    <span class="feature-go">Open <svg class="ic"><use href="#i-arrow"/></svg></span>
+                </a>
+                <a class="card feature-card" href="#locations">
+                    <span class="feature-icon"><svg class="ic"><use href="#i-pin"/></svg></span>
+                    <h3>Locations</h3>
+                    <p>Save and monitor your favorite places.</p>
+                    <span class="feature-go">Open <svg class="ic"><use href="#i-arrow"/></svg></span>
+                </a>
+                <a class="card feature-card" href="#alerts">
+                    <span class="feature-icon"><svg class="ic"><use href="#i-alert"/></svg></span>
                     <h3>Weather Alerts</h3>
-                    <h2 id="alert-count">0</h2>
-                </div>
-            </section>
+                    <p>See weather risks and safety tips.</p>
+                    <span class="feature-go">Open <svg class="ic"><use href="#i-arrow"/></svg></span>
+                </a>
+            </div>
 
+            <!-- BOTTOM ROW: Current Weather | Upcoming Events | Be Weather Ready -->
+            <div class="home-row">
 
-<!-- WEATHER ALERT SUMMARY -->
-<section class="weather-alert-card">
-    <div class="weather-alert-header">
-        <div>
-            <h2>Weather Alert Overview</h2>
-            <p>Weather conditions for your monitored location.</p>
-        </div>
+                <!-- Current weather (filled by fetchCurrentWeather in script.js) -->
+                <section class="card home-weather">
+                    <div class="card-head">
+                        <h2><svg class="ic"><use href="#i-cloud"/></svg>Current Weather</h2>
+                    </div>
+                    <div class="home-weather-main">
+                        <div class="home-weather-icon" id="home-weather-icon" aria-hidden="true"></div>
+                        <div>
+                            <p class="home-temp" id="home-temperature">--<small>°C</small></p>
+                            <p id="home-condition">Loading weather data...</p>
+                            <p class="muted small" id="home-location">Manila, Philippines</p>
+                        </div>
+                    </div>
+                    <div class="home-mini-metrics">
+                        <div>Humidity<strong id="home-humidity">--%</strong></div>
+                        <div>Wind Speed<strong id="home-wind">-- km/h</strong></div>
+                        <div>Rain Chance<strong id="home-rain">--%</strong></div>
+                    </div>
+                </section>
 
-        <span class="alert-status">Preview</span>
-    </div>
+                <!-- Next 2 upcoming events (filled by renderHomeUpcomingEvents) -->
+                <section class="card">
+                    <div class="card-head">
+                        <h2><svg class="ic"><use href="#i-calendar"/></svg>Upcoming Events</h2>
+                        <a class="pill-link" href="#my-events">View All <svg class="ic"><use href="#i-arrow"/></svg></a>
+                    </div>
+                    <p id="home-events-message" class="muted">No upcoming events yet.</p>
+                    <div id="home-upcoming-events" class="dashboard-upcoming-events"></div>
+                    <a class="btn" id="home-plan-link" href="#plan-event">＋ Plan an Event</a>
+                </section>
 
-    <div class="weather-alert-content">
-        <div class="alert-icon">🌤️</div>
+                <!-- Weather tip (filled by renderWeatherAlerts) -->
+                <section class="card ready-card">
+                    <div class="card-head">
+                        <h2><svg class="ic"><use href="#i-shield"/></svg>Be Weather Ready!</h2>
+                        <span class="alert-status" id="home-risk-status">Waiting</span>
+                    </div>
+                    <p id="home-ready-tip">Stay prepared with real-time weather updates and safety tips for your events.</p>
+                    <a class="btn btn-primary" href="#alerts">View Safety Tips <svg class="ic"><use href="#i-arrow"/></svg></a>
+                </section>
 
-        <div class="alert-details">
-            <h3>No Active Alerts</h3>
-            <p>
-                Weather alert monitoring will provide risk levels
-                and recommendations here.
-            </p>
-        </div>
-    </div>
+            </div>
+        </section>
 
-    <div class="weather-alert-footer">
-        <span>Weather Risk</span>
-        <strong>Awaiting Assessment</strong>
-    </div>
-</section>
+        <!-- ================= DASHBOARD ================= -->
+        <section class="page-view" id="dashboard-view" hidden>
 
+            <div class="welcome">
+                <h1>Welcome back to EventCast!</h1>
+                <p>Plan smarter. Event better. Check the weather.</p>
+            </div>
 
-           
-<section class="forecast">
-    <h2>7-Day Forecast</h2>
+            <div class="dash-grid">
 
-    <div
-        class="forecast-list"
-        id="forecast-list"
-        aria-live="polite"
-    >
-        Loading 7-day forecast...
-    </div>
-</section>
+                <!-- CURRENT WEATHER -->
+                <section class="card weather-card">
+                    <div class="hero-info">
+                        <h2 class="hero-location">
+                            <svg class="ic"><use href="#i-pin"/></svg>
+                            <span id="weather-location">Manila, Philippines</span>
+                        </h2>
+                        <p class="hero-temp" id="current-temperature">--<small>°C</small></p>
+                        <p class="hero-condition" id="weather-description" aria-live="polite">Loading weather data...</p>
 
-
-            <!-- MAP -->
-            <section class="map-section">
-                <h2>Location Map</h2>
-
-                <div class="location-search">
-                    <div class="location-input-wrapper">
-                        <input
-                            type="text"
-                            id="location-search"
-                            placeholder="Search a Philippine location..."
-                            autocomplete="off"
-                        >
-
-                        <button
-                            type="button"
-                            id="clear-location-search"
-                            aria-label="Clear search"
-                        >
-                            &times;
-                        </button>
+                        <div id="weather-loading" class="weather-loading" role="status">
+                            <span class="loading-spinner"></span><span>Getting latest weather...</span>
+                        </div>
+                        <button type="button" id="retry-weather" class="btn" hidden>↻ Try Again</button>
                     </div>
 
-                    <button type="button" id="search-location">Search</button>
+                    <div class="weather-icon" id="weather-icon" aria-hidden="true"></div>
 
-                    <div id="location-results" class="location-results"></div>
-                </div>
+                    <div class="hero-metrics">
+                        <div class="metric">
+                            <svg class="ic"><use href="#i-drop"/></svg>
+                            <div><small>Humidity</small><strong id="current-humidity">--%</strong></div>
+                        </div>
+                        <div class="metric">
+                            <svg class="ic"><use href="#i-wind"/></svg>
+                            <div><small>Wind Speed</small><strong id="current-wind">-- km/h</strong></div>
+                        </div>
+                        <div class="metric">
+                            <svg class="ic"><use href="#i-umbrella"/></svg>
+                            <div><small>Rain Chance</small><strong id="current-rain">--%</strong></div>
+                        </div>
+                    </div>
+                </section>
 
-                <div id="map"></div>
-            </section>
+                <!-- 7-DAY FORECAST -->
+                <section class="card forecast">
+                    <div class="card-head">
+                        <h2><svg class="ic"><use href="#i-calendar"/></svg>7-Day Forecast</h2>
+                        <a class="pill-link" href="#weather">View More <svg class="ic"><use href="#i-arrow"/></svg></a>
+                    </div>
+                    <div class="forecast-list" id="forecast-list" aria-live="polite">Loading 7-day forecast...</div>
+                </section>
 
-            <!-- EVENTS -->
-            <section class="events-section">
-                <h2>Upcoming Events</h2>
-                <p id="upcoming-events-message">No upcoming events yet.</p>
-            </section>
+                <!-- STATS -->
+                <a class="card stat-card" href="#my-events">
+                    <span class="stat-icon"><svg class="ic"><use href="#i-calendar"/></svg></span>
+                    <div><strong class="stat-value" id="event-count">0</strong><span class="stat-label">Upcoming Events</span></div>
+                    <span class="stat-go"><svg class="ic"><use href="#i-arrow-up"/></svg></span>
+                </a>
 
+                <a class="card stat-card" href="#locations">
+                    <span class="stat-icon"><svg class="ic"><use href="#i-pin"/></svg></span>
+                    <div><strong class="stat-value" id="location-count">0</strong><span class="stat-label">Saved Locations</span></div>
+                    <span class="stat-go"><svg class="ic"><use href="#i-arrow-up"/></svg></span>
+                </a>
+
+                <a class="card stat-card" href="#alerts">
+                    <span class="stat-icon"><svg class="ic"><use href="#i-shield"/></svg></span>
+                    <div><strong class="stat-value" id="dashboard-alert-risk">--</strong><span class="stat-label">Weather Risk</span></div>
+                    <span class="stat-go"><svg class="ic"><use href="#i-arrow-up"/></svg></span>
+                </a>
+
+                <!-- TIPS -->
+                <section class="card tips-card">
+                    <h2 class="card-title"><svg class="ic"><use href="#i-bulb"/></svg>Weather Tips</h2>
+                    <p id="weather-tip">Loading tips for your location...</p>
+                    <span class="tip-art" aria-hidden="true">☂️</span>
+                </section>
+
+                <!-- UPCOMING EVENTS -->
+                <section class="card events-card">
+                    <div class="card-head">
+                        <h2><svg class="ic"><use href="#i-calendar"/></svg>Upcoming Events</h2>
+                        <a class="pill-link" href="#my-events">View All <svg class="ic"><use href="#i-arrow"/></svg></a>
+                    </div>
+                    <p id="upcoming-events-message" class="muted">No upcoming events yet.</p>
+                    <div id="dashboard-upcoming-events" class="dashboard-upcoming-events"></div>
+                </section>
+
+                <!-- MAP -->
+                <section class="card map-card">
+                    <div class="card-head">
+                        <h2><svg class="ic"><use href="#i-pin"/></svg>Location Overview</h2>
+                    </div>
+                    <div class="map-wrap">
+                        <div id="map"></div>
+                        <button type="button" id="locate-me" class="map-locate" aria-label="Use my location" title="Use my location">
+                            <svg class="ic"><use href="#i-locate"/></svg>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- WEATHER ALERT -->
+                <section class="card alert-card">
+                    <div class="card-head">
+                        <h2><svg class="ic"><use href="#i-alert"/></svg>Weather Alert</h2>
+                        <span class="alert-status" id="dashboard-alert-status">Waiting</span>
+                    </div>
+                    <div class="alert-body">
+                        <div class="alert-details">
+                            <h3 id="dashboard-alert-title">Checking Weather</h3>
+                            <p id="dashboard-alert-description">Weather risk assessment is loading.</p>
+                        </div>
+                        <div class="alert-icon" id="dashboard-alert-icon" aria-hidden="true">🌤️</div>
+                    </div>
+                    <a class="btn btn-primary btn-block" href="#alerts">View Details <svg class="ic"><use href="#i-arrow"/></svg></a>
+                </section>
+
+            </div>
         </section>
 
-        <!-- WEATHER VIEW -->
+        <!-- ================= WEATHER ================= -->
         <section class="page-view" id="weather-view" hidden>
-            <section class="forecast">
-                <h2>Weather Monitoring</h2>
-                <p>Weather information and forecasts will appear here.</p>
+            <div class="page-heading">
+                <h1>Weather Monitoring</h1>
+                <p>Detailed weather conditions for your selected Philippine location.</p>
+            </div>
+
+            <section class="card weather-card weather-page-current">
+                <div class="hero-info">
+                    <p class="eyebrow">CURRENT CONDITIONS</p>
+                    <h2 class="hero-location"><svg class="ic"><use href="#i-pin"/></svg><span id="detail-weather-location">Manila, Philippines</span></h2>
+                    <p class="hero-temp" id="detail-temperature">--<small>°C</small></p>
+                    <p class="hero-condition" id="detail-weather-description">Loading weather data...</p>
+                </div>
+                <div class="weather-icon" id="detail-weather-icon" aria-hidden="true"></div>
+            </section>
+
+            <section class="detail-grid">
+                <article class="card detail-card"><svg class="ic"><use href="#i-cloud"/></svg><p>Feels Like</p><h3 id="detail-feels-like">--°C</h3></article>
+                <article class="card detail-card"><svg class="ic"><use href="#i-drop"/></svg><p>Humidity</p><h3 id="detail-humidity">--%</h3></article>
+                <article class="card detail-card"><svg class="ic"><use href="#i-wind"/></svg><p>Wind Speed</p><h3 id="detail-wind">-- km/h</h3></article>
+                <article class="card detail-card"><svg class="ic"><use href="#i-umbrella"/></svg><p>Rain Chance</p><h3 id="detail-rain">--%</h3></article>
+            </section>
+
+            <section class="card forecast">
+                <div class="card-head"><h2><svg class="ic"><use href="#i-calendar"/></svg>7-Day Weather Forecast</h2></div>
+                <div class="forecast-list" id="weather-page-forecast">Loading forecast...</div>
             </section>
         </section>
 
-        <!-- LOCATIONS VIEW -->
+        <!-- ================= LOCATIONS ================= -->
         <section class="page-view" id="locations-view" hidden>
-            <section class="map-section">
-                <h2>Manage Locations</h2>
-                <p>Monitor your selected Philippine locations here.</p>
+            <div class="page-heading">
+                <h1>Manage Locations</h1>
+                <p>Save and monitor your favorite Philippine locations.</p>
+            </div>
+
+            <section class="card current-location-card">
+                <div>
+                    <p class="eyebrow">CURRENTLY SELECTED</p>
+                    <h3 id="selected-location-name">Manila, Philippines</h3>
+                    <p class="muted">Save this location to your monitored locations.</p>
+                </div>
+                <button type="button" id="save-current-location" class="btn btn-primary">+ Save Location</button>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <div><h2>Monitored Locations</h2><p class="muted">Your saved Philippine locations.</p></div>
+                    <span class="pill-link" id="saved-location-count">0 Locations</span>
+                </div>
+                <div id="saved-locations-list" class="saved-locations-list" aria-live="polite"></div>
+                <div id="no-saved-locations" class="empty-state">
+                    <div>📍</div>
+                    <h3>No Saved Locations</h3>
+                    <p>Search for a Philippine location and save it here.</p>
+                </div>
             </section>
         </section>
 
-        <!-- PLAN EVENT VIEW -->
+        <!-- ================= PLAN EVENT ================= -->
         <section class="page-view" id="plan-event-view" hidden>
-            <section class="events-section">
-                <h2>Plan an Event</h2>
-                <p>Your event planning tools will appear here.</p>
-            </section>
+            <div class="page-heading">
+                <h1>Plan an Event</h1>
+                <p>Set up your outdoor event and check the weather before saving.</p>
+            </div>
+
+            <div class="plan-layout">
+
+                <section class="card">
+                    <h2 class="card-title"><svg class="ic"><use href="#i-calendar"/></svg>Event Information</h2>
+
+                    <form id="eventForm" novalidate>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label for="eventName">Event Name *</label>
+                                <input type="text" id="eventName" placeholder="e.g. Summer Music Festival" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="eventType">Event Type *</label>
+                                <select id="eventType" required>
+                                    <option value="">Choose event type</option>
+                                    <option>Concert / Festival</option>
+                                    <option>Sports</option>
+                                    <option>Community Gathering</option>
+                                    <option>Picnic</option>
+                                    <option>School Event</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="form-field full">
+                                <label for="eventLocation">Event Location * <small>(city or town in the Philippines)</small></label>
+                                <input type="text" id="eventLocation" placeholder="e.g. Manila" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="eventDate">Event Date *</label>
+                                <input type="date" id="eventDate" required>
+                                <small class="field-note">Forecast available for the next 16 days.</small>
+                            </div>
+                            <div class="form-field">
+                                <label for="eventStart">Start Time *</label>
+                                <input type="time" id="eventStart" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="eventEnd">End Time *</label>
+                                <input type="time" id="eventEnd" required>
+                            </div>
+                            <div class="form-field full">
+                                <label for="eventDesc">Event Description</label>
+                                <textarea id="eventDesc" rows="3" placeholder="Add details about your event (optional)"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="reset" class="btn">Clear Form</button>
+                            <button type="button" id="checkWeather" class="btn btn-primary">Check Weather</button>
+                        </div>
+                    </form>
+                </section>
+
+                <aside class="event-weather-column">
+
+                    <section class="card">
+                        <h2 class="card-title"><svg class="ic"><use href="#i-cloud"/></svg>Weather Preview</h2>
+                        <div class="event-weather-main">
+                            <div class="weather-emoji" id="evEmoji">🌤️</div>
+                            <div>
+                                <h2 class="temp" id="evTemp">--°C</h2>
+                                <p class="muted" id="evState">Choose date and location</p>
+                            </div>
+                        </div>
+                        <div class="event-metrics">
+                            <div>Humidity<strong id="evHumidity">--%</strong></div>
+                            <div>Wind Speed<strong id="evWind">-- km/h</strong></div>
+                            <div>Rain Chance<strong id="evRain">--%</strong></div>
+                        </div>
+                        <p class="muted small" id="evNote">Weather preview will appear after checking the event location and date.</p>
+                    </section>
+
+                    <section class="card">
+                        <h2 class="card-title"><svg class="ic"><use href="#i-shield"/></svg>Weather Suitability</h2>
+                        <div class="score-row"><span>Event Weather Score</span><strong id="evScore">-- / 100</strong></div>
+                        <div class="event-progress"><span id="evProgress"></span></div>
+                        <p class="muted small" id="evScoreNote">Check the weather to see if conditions are suitable for your event.</p>
+                    </section>
+
+                    <section class="card">
+                        <h2 class="card-title"><svg class="ic"><use href="#i-alert"/></svg>Weather Risk Assessment</h2>
+                        <div id="eventRiskLevel" class="risk-level neutral">Not Assessed</div>
+                        <p id="eventRiskReason">Check the weather first to assess possible outdoor event risks.</p>
+                        <div class="event-recommendations">
+                            <h4>Recommendations</h4>
+                            <ul id="eventRecommendations"><li>Check the weather before planning.</li></ul>
+                        </div>
+                    </section>
+
+                </aside>
+            </div>
+
+            <button type="button" id="saveEvent" class="btn btn-primary btn-save">＋ Save Event</button>
         </section>
 
-        <!-- MY EVENTS VIEW -->
+        <!-- ================= MY EVENTS ================= -->
         <section class="page-view" id="my-events-view" hidden>
-            <section class="events-section">
-                <h2>My Events</h2>
-                <p>Your saved events will appear here.</p>
-            </section>
+            <div class="page-heading">
+                <h1>My Events</h1>
+                <p>Manage your saved outdoor events.</p>
+            </div>
+
+            <div class="my-events-controls">
+                <input type="text" id="searchMyEvents" placeholder="Search your events..." aria-label="Search your events">
+                <select id="filterMyEvents" aria-label="Filter events">
+                    <option value="all">All Events</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="today">Today</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+
+            <div id="myEventsList" class="my-events-list"></div>
+
+            <div id="noEventsMessage" class="card empty-state">
+                <div>📅</div>
+                <h3>No Events Yet</h3>
+                <p>Your saved events will appear here after you create one.</p>
+            </div>
         </section>
 
-        <!-- WEATHER ALERTS VIEW -->
+        <!-- ================= WEATHER ALERTS ================= -->
         <section class="page-view" id="alerts-view" hidden>
-            <section class="events-section">
-                <h2>Weather Alerts</h2>
-                <p>Weather warnings and event recommendations will appear here.</p>
+            <div class="page-heading">
+                <h1>Weather Risk &amp; Recommendations</h1>
+                <p>Monitor weather risks and safety tips for your selected location.</p>
+            </div>
+
+            <section class="card risk-card">
+                <div class="card-head">
+                    <div><h2>Current Weather Risk</h2><p class="muted" id="alerts-location">Waiting for location...</p></div>
+                    <span class="alert-status" id="alerts-status">Waiting</span>
+                </div>
+                <div class="alert-body">
+                    <div class="alert-icon" id="alerts-icon" aria-hidden="true">🌤️</div>
+                    <div class="alert-details">
+                        <h3 id="alerts-risk-title">Checking Weather</h3>
+                        <p id="alerts-risk-description">Weather assessment will appear here.</p>
+                    </div>
+                </div>
+                <p class="risk-footer">Weather Risk Level: <strong id="alerts-risk-level">Assessing...</strong></p>
             </section>
+
+            <div class="two-col">
+                <section class="card">
+                    <h2 class="card-title">Weather Conditions</h2>
+                    <div id="alerts-weather-details"><p class="muted">Waiting for weather data...</p></div>
+                </section>
+                <section class="card">
+                    <h2 class="card-title">Safety Recommendations</h2>
+                    <div id="alerts-recommendations"><p class="muted">Recommendations will appear here.</p></div>
+                </section>
+            </div>
         </section>
 
-        <!-- SETTINGS VIEW -->
+        <!-- ================= SETTINGS ================= -->
         <section class="page-view" id="settings-view" hidden>
-            <section class="events-section">
-                <h2>Settings</h2>
-                <p>EventCast application settings will appear here.</p>
+            <div class="page-heading">
+                <h1>Settings</h1>
+                <p>Manage your EventCast preferences and saved data.</p>
+            </div>
+
+            <section class="card settings-list">
+                <div class="setting-row">
+                    <div><h3>Clear saved events</h3><p class="muted">Delete every event stored in this browser.</p></div>
+                    <button type="button" class="btn btn-danger" id="clear-events">Clear Events</button>
+                </div>
+                <div class="setting-row">
+                    <div><h3>Clear saved locations</h3><p class="muted">Remove all monitored locations from this browser.</p></div>
+                    <button type="button" class="btn btn-danger" id="clear-locations">Clear Locations</button>
+                </div>
+                <div class="setting-row">
+                    <div><h3>About</h3>
+                        <p class="muted">EventCast uses free weather data from
+                            <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>,
+                            maps from OpenStreetMap contributors and Esri. Always follow official PAGASA advisories for severe weather.</p>
+                    </div>
+                </div>
             </section>
         </section>
 
     </main>
 
-    <!-- SCRIPTS -->
+    <!-- EVENT DETAILS / EDIT MODAL -->
+    <div id="eventModal" class="event-modal" hidden>
+        <div class="card event-modal-content" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+            <div class="card-head">
+                <h2 id="eventModalTitle">Event Details</h2>
+                <button type="button" id="closeEventModal" class="icon-btn" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+            </div>
+
+            <form id="editEventForm">
+                <input type="hidden" id="editEventId">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="editEventName">Event Name</label>
+                        <input type="text" id="editEventName" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="editEventType">Event Type</label>
+                        <select id="editEventType" required>
+                            <option>Concert / Festival</option>
+                            <option>Sports</option>
+                            <option>Community Gathering</option>
+                            <option>Picnic</option>
+                            <option>School Event</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-field full">
+                        <label for="editEventLocation">Location</label>
+                        <input type="text" id="editEventLocation" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="editEventDate">Date</label>
+                        <input type="date" id="editEventDate" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="editEventStart">Start Time</label>
+                        <input type="time" id="editEventStart" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="editEventEnd">End Time</label>
+                        <input type="time" id="editEventEnd" required>
+                    </div>
+                    <div class="form-field full">
+                        <label for="editEventDesc">Description</label>
+                        <textarea id="editEventDesc" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <p class="modal-weather" id="eventModalWeather"></p>
+
+                <div class="form-actions">
+                    <button type="button" id="cancelEditEvent" class="btn">Cancel</button>
+                    <button type="submit" id="updateEventBtn" class="btn btn-primary">Update Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="script.js"></script>
-
 </body>
 
 </html>
