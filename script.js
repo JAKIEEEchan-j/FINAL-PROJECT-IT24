@@ -1500,6 +1500,15 @@ const updatedEvent = {
         alert("End time must be later than the start time.");
         return;
     }
+    // Validate that edited event is not in the past
+const editedDateTime = new Date(
+    updatedEvent.date + "T" + updatedEvent.startTime
+);
+
+if (editedDateTime < new Date()) {
+    alert("Please choose a future date and time.");
+    return;
+}
 
     const events = getSavedEvents();
 
@@ -1518,7 +1527,7 @@ const updatedEvent = {
     closeEventModal();
     renderMyEvents();
 
-});
+    });
 
 
 /* =========================================
