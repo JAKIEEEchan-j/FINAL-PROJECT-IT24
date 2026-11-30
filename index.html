@@ -193,15 +193,23 @@
         <!-- ================= DASHBOARD ================= -->
         <section class="page-view" id="dashboard-view" hidden>
 
-            <div class="welcome">
-                <h1>Welcome back to EventCast!</h1>
-                <p>Plan smarter. Event better. Check the weather.</p>
+            <!-- WELCOME BANNER (same photo as Home) with 3 quick numbers -->
+            <div class="dash-banner">
+                <div class="dash-banner-text">
+                    <h1><span class="wave" aria-hidden="true">👋</span> Welcome back to EventCast!</h1>
+                    <p>Stay informed and plan your events safely.</p>
+                </div>
+                <div class="banner-chips">
+                    <a class="banner-chip" href="#my-events"><strong id="event-count">0</strong><span>Upcoming Events</span></a>
+                    <a class="banner-chip" href="#locations"><strong id="location-count">0</strong><span>Saved Locations</span></a>
+                    <a class="banner-chip" href="#alerts"><strong id="dashboard-alert-risk">--</strong><span>Weather Risk</span></a>
+                </div>
             </div>
 
             <div class="dash-grid">
 
-                <!-- CURRENT WEATHER -->
-                <section class="card weather-card">
+                <!-- CURRENT WEATHER (its color changes with the weather: see getWeatherTheme in script.js) -->
+                <section class="card weather-card" id="dashboard-weather-card">
                     <div class="hero-info">
                         <h2 class="hero-location">
                             <svg class="ic"><use href="#i-pin"/></svg>
@@ -243,42 +251,6 @@
                     <div class="forecast-list" id="forecast-list" aria-live="polite">Loading 7-day forecast...</div>
                 </section>
 
-                <!-- STATS -->
-                <a class="card stat-card" href="#my-events">
-                    <span class="stat-icon"><svg class="ic"><use href="#i-calendar"/></svg></span>
-                    <div><strong class="stat-value" id="event-count">0</strong><span class="stat-label">Upcoming Events</span></div>
-                    <span class="stat-go"><svg class="ic"><use href="#i-arrow-up"/></svg></span>
-                </a>
-
-                <a class="card stat-card" href="#locations">
-                    <span class="stat-icon"><svg class="ic"><use href="#i-pin"/></svg></span>
-                    <div><strong class="stat-value" id="location-count">0</strong><span class="stat-label">Saved Locations</span></div>
-                    <span class="stat-go"><svg class="ic"><use href="#i-arrow-up"/></svg></span>
-                </a>
-
-                <a class="card stat-card" href="#alerts">
-                    <span class="stat-icon"><svg class="ic"><use href="#i-shield"/></svg></span>
-                    <div><strong class="stat-value" id="dashboard-alert-risk">--</strong><span class="stat-label">Weather Risk</span></div>
-                    <span class="stat-go"><svg class="ic"><use href="#i-arrow-up"/></svg></span>
-                </a>
-
-                <!-- TIPS -->
-                <section class="card tips-card">
-                    <h2 class="card-title"><svg class="ic"><use href="#i-bulb"/></svg>Weather Tips</h2>
-                    <p id="weather-tip">Loading tips for your location...</p>
-                    <span class="tip-art" aria-hidden="true">☂️</span>
-                </section>
-
-                <!-- UPCOMING EVENTS -->
-                <section class="card events-card">
-                    <div class="card-head">
-                        <h2><svg class="ic"><use href="#i-calendar"/></svg>Upcoming Events</h2>
-                        <a class="pill-link" href="#my-events">View All <svg class="ic"><use href="#i-arrow"/></svg></a>
-                    </div>
-                    <p id="upcoming-events-message" class="muted">No upcoming events yet.</p>
-                    <div id="dashboard-upcoming-events" class="dashboard-upcoming-events"></div>
-                </section>
-
                 <!-- MAP -->
                 <section class="card map-card">
                     <div class="card-head">
@@ -292,21 +264,44 @@
                     </div>
                 </section>
 
-                <!-- WEATHER ALERT -->
-                <section class="card alert-card">
+                <!-- UPCOMING EVENTS -->
+                <section class="card events-card">
                     <div class="card-head">
-                        <h2><svg class="ic"><use href="#i-alert"/></svg>Weather Alert</h2>
-                        <span class="alert-status" id="dashboard-alert-status">Waiting</span>
+                        <h2><svg class="ic"><use href="#i-calendar"/></svg>Upcoming Events</h2>
+                        <a class="pill-link" href="#my-events">View All <svg class="ic"><use href="#i-arrow"/></svg></a>
                     </div>
-                    <div class="alert-body">
-                        <div class="alert-details">
-                            <h3 id="dashboard-alert-title">Checking Weather</h3>
-                            <p id="dashboard-alert-description">Weather risk assessment is loading.</p>
-                        </div>
-                        <div class="alert-icon" id="dashboard-alert-icon" aria-hidden="true">🌤️</div>
-                    </div>
-                    <a class="btn btn-primary btn-block" href="#alerts">View Details <svg class="ic"><use href="#i-arrow"/></svg></a>
+                    <p id="upcoming-events-message" class="muted">No upcoming events yet.</p>
+                    <div id="dashboard-upcoming-events" class="dashboard-upcoming-events"></div>
+                    <a class="btn" id="dash-plan-link" href="#plan-event">＋ Plan an Event</a>
                 </section>
+
+                <!-- RIGHT COLUMN: weather alert on top, weather tip below -->
+                <div class="side-stack">
+
+                    <!-- WEATHER ALERT (its color follows the risk level: see renderWeatherAlerts) -->
+                    <section class="card alert-card" id="dashboard-alert-card">
+                        <div class="card-head">
+                            <h2><svg class="ic"><use href="#i-alert"/></svg>Weather Alert</h2>
+                            <span class="alert-status" id="dashboard-alert-status">Waiting</span>
+                        </div>
+                        <div class="alert-body">
+                            <div class="alert-details">
+                                <h3 id="dashboard-alert-title">Checking Weather</h3>
+                                <p id="dashboard-alert-description">Weather risk assessment is loading.</p>
+                            </div>
+                            <div class="alert-icon" id="dashboard-alert-icon" aria-hidden="true">🌤️</div>
+                        </div>
+                        <a class="btn btn-primary btn-block" href="#alerts">View Details <svg class="ic"><use href="#i-arrow"/></svg></a>
+                    </section>
+
+                    <!-- TIPS -->
+                    <section class="card tips-card">
+                        <h2 class="card-title"><svg class="ic"><use href="#i-bulb"/></svg>Weather Tips</h2>
+                        <p id="weather-tip">Loading tips for your location...</p>
+                        <span class="tip-art" aria-hidden="true">☂️</span>
+                    </section>
+
+                </div>
 
             </div>
         </section>
