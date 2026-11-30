@@ -122,6 +122,14 @@ function weatherSeverity(code) {
     return 0;
 }
 
+// Picks a weather "mood" (sunny / cloudy / rainy / stormy). The big weather card uses it to change color.
+function getWeatherTheme(code) {
+    if (code >= 95) return "stormy";
+    if (weatherSeverity(code) >= 2) return "rainy";
+    if (code === 0 || code === 1) return "sunny";
+    return "cloudy";
+}
+
 // Draw a soft, 3D-looking weather icon as inline SVG (no image files needed).
 // Want your own 3D images later? Replace this function with <img src="assets/images/...">.
 function getWeatherIcon(code) {
@@ -510,6 +518,7 @@ async function fetchCurrentWeather(latitude, longitude) {
         setText("current-wind", Math.round(current.wind_speed_10m) + " km/h");
         setText("current-rain", rainChance + "%");
         if ($("weather-icon")) $("weather-icon").innerHTML = icon;
+        if ($("dashboard-weather-card")) $("dashboard-weather-card").className = "card weather-card theme-" + getWeatherTheme(current.weather_code);
 
         // Home page card
         setText("home-location", currentLocation.name);
@@ -518,7 +527,7 @@ async function fetchCurrentWeather(latitude, longitude) {
         setText("home-humidity", current.relative_humidity_2m + "%");
         setText("home-wind", Math.round(current.wind_speed_10m) + " km/h");
         setText("home-rain", rainChance + "%");
-        if ($("home-weather-icon")) $("home-weather-icon").innerHTML = icon;
+        if ($("home-weather-icon")) $("home-weather-icon").innerHTML = getWeatherIcon(current.weather_code); // own copy: ids must be unique
 
         // Weather page
         setText("detail-weather-location", currentLocation.name);
@@ -546,6 +555,7 @@ async function fetchCurrentWeather(latitude, longitude) {
             setText("weather-location", currentLocation.name);
             setText("weather-description", "Weather unavailable. Please check your internet connection.");
             setText("home-condition", "Weather unavailable");
+            if ($("dashboard-weather-card")) $("dashboard-weather-card").className = "card weather-card";
             if ($("home-weather-icon")) $("home-weather-icon").innerHTML = getWeatherIcon(-1);
             if ($("weather-icon")) $("weather-icon").innerHTML = getWeatherIcon(-1);
             if (loading) loading.hidden = true;
@@ -668,6 +678,7 @@ function renderWeatherAlerts(current, daily) {
     setText("dashboard-alert-description", risk.description);
     setText("dashboard-alert-risk", risk.level);
     setText("weather-tip", risk.tip);
+    if ($("dashboard-alert-card")) $("dashboard-alert-card").className = "card alert-card risk-" + risk.level.toLowerCase();
 
     // Home page "Be Weather Ready!" card
     applyRiskBadge("home-risk-status", risk.level);
@@ -954,6 +965,18 @@ function getEventEmoji(type) {
     return emojis[type] || "📅";
 }
 
+// A CSS class per event type, so each thumbnail gets its own color (see .event-thumb in styles.css).
+function getEventThemeClass(type) {
+    const classes = {
+        "Concert / Festival": "type-music",
+        "Sports": "type-sports",
+        "Community Gathering": "type-community",
+        "Picnic": "type-picnic",
+        "School Event": "type-school"
+    };
+    return classes[type] || "type-other";
+}
+
 function describeEventWeather(weather) {
     return weather.emoji + " " + weather.condition + " · " + weather.temperature + "°C · Rain " +
         weather.rain + "% · Wind " + weather.wind + " km/h · Score " + weather.score + "/100 · " +
@@ -987,7 +1010,7 @@ function createEventRow(event) {
         createElement("p", "", "📅 " + formatEventDate(event.date, true) + " • " + formatEventTime(event.startTime))
     );
 
-    row.append(createElement("div", "event-thumb", getEventEmoji(event.type)), info);
+    row.append(createElement("div", "event-thumb " + getEventThemeClass(event.type), getEventEmoji(event.type)), info);
 
     if (event.weather) {
         const temp = createElement("div", "event-temp");
@@ -1009,6 +1032,9 @@ function renderDashboardUpcomingEvents() {
 
     setText("event-count", upcoming.length);
     container.replaceChildren();
+
+    const planLink = $("dash-plan-link");
+    if (planLink) planLink.hidden = upcoming.length > 0;
 
     if (upcoming.length === 0) {
         message.hidden = false;
